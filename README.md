@@ -14,7 +14,7 @@
 
 每次推送 `main` 会自动构建未签名 NSIS 安装包：
 
-- Releases 页面：<https://github.com/OWNER/REPO/releases/tag/build-latest>
+- Releases 页面：<https://github.com/Bazinga-git/remote-mic-app-windows/releases/tag/build-latest>
 - 或 Actions → 最近一次 `Build Windows Installer` → Artifacts。
 
 安装包未做代码签名，首次运行出现 SmartScreen 提示时选择「更多信息 → 仍要运行」。
