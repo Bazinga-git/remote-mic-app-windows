@@ -23,7 +23,6 @@ import type {
 } from "../lib/bridge";
 import DiagnosticsSection from "./settings/DiagnosticsSection.vue";
 import PermissionsSection from "./settings/PermissionsSection.vue";
-import HelpQrDialog from "../components/HelpQrDialog.vue";
 import { generalSettingsRows } from "../private/supplemental-pages";
 import { appUpdateProgressText, useAppUpdate } from "../lib/app-update";
 import { useTheme } from "../lib/theme";
@@ -81,7 +80,7 @@ const languageOptions: Array<{ value: AppLanguagePreference; label: string }> = 
 
 const appIconOptions: Array<{ value: AppIconIdentifier; label: string; preview: string }> = [
   { value: "standard", label: "默认", preview: "/app-logo.webp" },
-  { value: "faceted-duck", label: "几何鸭", preview: "/app-icon-faceted-duck.webp" },
+  { value: "faceted-duck", label: "备选", preview: "/app-icon-faceted-duck.webp" },
 ];
 
 /** 版本号与安装包/更新器同源（package_info）；尚未读到时不编造版本。 */
@@ -176,15 +175,6 @@ const appIconPreview = computed(
 /** 首次设置：重新运行向导（只重置向导进度，不清除设备/映射/音频/其他设置）。 */
 const onboardingBusy = ref(false);
 const onboardingError = ref("");
-
-/** 「配置有问题？」二维码入口：低强调文字链，关闭后把焦点还给入口。 */
-const helpDialogOpen = ref(false);
-const helpEntryRef = ref<HTMLButtonElement | null>(null);
-
-function closeHelpDialog(): void {
-  helpDialogOpen.value = false;
-  void nextTick(() => helpEntryRef.value?.focus());
-}
 
 async function runOnboardingWizard(): Promise<void> {
   if (onboardingBusy.value) return;
@@ -472,8 +462,8 @@ const ROW_ICONS: Record<string, { strokes: string[]; fills?: string[] }> = {
     <!-- 顶部模块（对齐 Mac 设置页：左边应用标识，右边版本与检查更新）。 -->
     <article class="card settings-overview">
       <div class="overview-identity">
-        <img class="app-logo" :src="appIconPreview" :alt="t('无线麦 SayAll 应用图标')" />
-        <h2>{{ t("无线麦 SayAll") }}</h2>
+        <img class="app-logo" :src="appIconPreview" :alt="t('RemoteMic Bridge 应用图标')" />
+        <h2>{{ t("RemoteMic Bridge") }}</h2>
         <p class="muted">{{ t("让语音触手可及") }}</p>
       </div>
 
@@ -481,83 +471,6 @@ const ROW_ICONS: Record<string, { strokes: string[]; fills?: string[] }> = {
         <div class="version-row">
           <span class="muted">{{ t("当前版本") }}</span>
           <strong class="version-value">{{ version }}</strong>
-          <span v-if="updateAvailable" class="badge success">{{ t("可更新") }}</span>
-          <label
-            class="toggle-row prerelease-toggle"
-            :title="t('开启后，检查更新时也会包含尚在测试中的预览版本。')"
-          >
-            <span>{{ t("检查预览版更新") }}</span>
-            <input
-              type="checkbox"
-              class="toggle-input"
-              :checked="includePrereleases"
-              :disabled="preferenceBusy || checking || installing"
-              @change="onPreviewToggle"
-            />
-          </label>
-        </div>
-
-        <div class="check-row">
-          <button
-            class="secondary-button check-button"
-            type="button"
-            :disabled="!canCheck"
-            @click="onCheck"
-          >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M20 12a8 8 0 1 1-2.3-5.6"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M20.4 3.6v4.8h-4.8"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            {{ failed ? t("重试检查") : t("检查更新…") }}
-          </button>
-        </div>
-        <p v-if="preferenceError" class="update-error">
-          {{ t("无法读取或保存更新设置，请稍后重试。") }}
-        </p>
-
-        <hr class="settings-divider" />
-
-        <div class="update-panel" aria-live="polite">
-          <template v-if="updateAvailable">
-            <p class="update-status success">
-              {{ t("发现新版本") }} <strong>{{ info?.version }}</strong>{{ t("（当前 {current}）", { current: info?.currentVersion ?? "" }) }}
-            </p>
-            <p v-if="notes" class="muted update-notes">{{ notes }}</p>
-            <div class="update-actions">
-              <button class="primary-button" type="button" :disabled="installing" @click="onInstall">
-                {{ t("下载并安装") }}
-              </button>
-            </div>
-          </template>
-          <p v-else class="update-status" :class="updateStatus.tone">{{ updateStatus.text }}</p>
-
-          <div
-            v-if="phase === 'downloading' && progress.contentLength"
-            class="update-progress"
-            role="progressbar"
-            :aria-valuenow="Math.min(100, (progress.downloaded / progress.contentLength) * 100)"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <div
-              class="update-progress-bar"
-              :style="{
-                width: `${Math.min(100, (progress.downloaded / progress.contentLength) * 100)}%`,
-              }"
-            ></div>
-          </div>
         </div>
       </div>
     </article>
@@ -847,30 +760,11 @@ const ROW_ICONS: Record<string, { strokes: string[]; fills?: string[] }> = {
           </button>
         </div>
         <p v-if="onboardingError" class="error-text" role="alert">{{ t(onboardingError) }}</p>
-        <button
-          ref="helpEntryRef"
-          class="settings-help-link"
-          type="button"
-          aria-haspopup="dialog"
-          @click="helpDialogOpen = true"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2M20 14v2M14 20h6v-2M18 18h2"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span>{{ t("配置有问题？扫码关注抖音、小红书，了解教程") }}</span>
-        </button>
       </div>
     </section>
 
     <!-- 诊断与日志（2026-10-31 从侧栏「权限」页并入；问题反馈同属这个分类）。 -->
     <DiagnosticsSection />
-    <HelpQrDialog v-if="helpDialogOpen" @close="closeHelpDialog" />
   </section>
 </template>
 
@@ -956,26 +850,6 @@ const ROW_ICONS: Record<string, { strokes: string[]; fills?: string[] }> = {
 /* 行内错误与行内说明共用左缩进，读起来仍属于上一行。 */
 .settings-group > .error-text { margin: 0 0 8px 50px; }
 
-/* 「配置有问题？」教程入口（2026-11-26）：首次设置卡底部的低强调文字链。
-   不加重申按钮/底色，只保留行内图标与悬停强调，避免和「重新运行向导」抢层级。 */
-.settings-help-link {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 0 10px;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: left;
-  cursor: pointer;
-}
-.settings-help-link:hover {
-  color: var(--accent-text);
-}
 .settings-help-link svg {
   width: 15px;
   height: 15px;

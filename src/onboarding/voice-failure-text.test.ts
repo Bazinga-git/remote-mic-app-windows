@@ -29,7 +29,7 @@ describe("voiceFailureText（失败解释只看音频完整度）", () => {
 
   it("service_not_ready：指向重新运行安装包，不再误导为键盘输入", () => {
     const text = voiceFailureText("voice.service_not_ready", "unknown");
-    expect(text).toContain("重新运行无线麦 SayAll 安装包");
+    expect(text).toContain("重新运行 RemoteMic Bridge 安装包");
     expect(text).not.toContain("键盘");
   });
 

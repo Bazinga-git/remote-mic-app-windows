@@ -5,7 +5,6 @@ import {
   isWindowCloseAccelerator,
   loadPersistedPage,
   navigationItems,
-  pageForUpdateCompletedDialog,
   persistActivePage,
   publicNavigationItems,
   touchLiveness,
@@ -22,7 +21,6 @@ describe("Windows navigation", () => {
       "voiceInput",
       "apps",
       "macros",
-      "recommendations",
       "connection",
       "reflections",
       "settings",
@@ -34,17 +32,14 @@ describe("Windows navigation", () => {
     // 2026-11-09：聚焦与翻页紧跟在按键之后（对齐 Mac SettingsSection.applications）。
     expect(items[2].label).toBe("聚焦与翻页");
     expect(items[2].icon).toBe("apps");
-    expect(items[4].label).toBe("推荐");
-    expect(items[4].icon).toBe("sparkles");
-    expect(items[5].label).toBe("连接");
-    // 2026-10-25 用户指定：回眸紧挨设置上方。
-    expect(items[6].label).toBe("回眸");
-    expect(items[6].icon).toBe("textbubble");
-    // 2026-10-02 用户指定：原「关于」页改名「设置」，图标换成 Mac 同款齿轮。
-    expect(items[7].label).toBe("设置");
-    expect(items[7].icon).toBe("gear");
-    expect(items[8].label).toBe("个人中心");
-    expect(items[8].icon).toBe("person");
+    expect(items[4].label).toBe("连接");
+    // 回眸紧挨设置上方。
+    expect(items[5].label).toBe("回眸");
+    expect(items[5].icon).toBe("textbubble");
+    expect(items[6].label).toBe("设置");
+    expect(items[6].icon).toBe("gear");
+    expect(items[7].label).toBe("个人中心");
+    expect(items[7].icon).toBe("person");
     expect(items.every((item) => item.label.length > 0)).toBe(true);
   });
 
@@ -52,15 +47,6 @@ describe("Windows navigation", () => {
     const macros = navigationItems.find((item) => item.id === "macros");
     expect(macros?.label).toBe("组合动作");
     expect(macros?.icon).toBe("layers");
-  });
-});
-
-describe("update completed dialog z-order", () => {
-  it("暂时离开推荐页，避免子 WebView 盖住模态弹窗", () => {
-    expect(pageForUpdateCompletedDialog("recommendations")).toBe("settings");
-    for (const page of ["buttons", "connection", "settings", "profile"]) {
-      expect(pageForUpdateCompletedDialog(page)).toBe(page);
-    }
   });
 });
 

@@ -68,31 +68,12 @@ export const ANDROID_GOOGLE_PLAY_URL =
   "https://play.google.com/store/apps/details?id=app.sayall.android";
 
 /**
- * 设置页“问题反馈”的外部入口（2026-10-01 用户指定，2026-10-02 官网地址改为
- * 带 `?from=win` 的来源标记，便于官网区分 Windows 版来客）：官网首页与 Windows
- * 版源码仓库。
+ * 设置页“问题反馈”里的 GitHub 源码仓库入口。
  *
- * 这两个字符串同时是 `src-tauri/capabilities/default.json` 里 opener 白名单的
- * 键——改这里必须同步改那里，否则真机上点击会被插件判为 ForbiddenUrl
- * （`bridge.test.ts` 逐字锁定了这份契约，runtime simulation 另行断言不在真机
- * 上被拒绝）。
+ * 该字符串同时是 `src-tauri/capabilities/default.json` 里 opener 白名单的键——
+ * 改这里必须同步改那里，否则真机上点击会被插件判为 ForbiddenUrl。
  */
-export const OFFICIAL_WEBSITE_URL = "https://sayall.app/?from=win";
 export const GITHUB_REPOSITORY_URL = "https://github.com/GetSayAll/remote-mic-app-windows";
-
-/**
- * 键位方案市场（对齐 Mac 会员页与键位方案页的「键位方案市场」入口）。
- * 当前市场是公开内容仓库，不内置目录，也不在客户端下载或执行内容。
- */
-export const BUTTON_PROFILES_MARKET_URL = "https://github.com/GetSayAll/sayall-market";
-
-/**
- * 分享面板的官网链接（对齐 Mac `AppSharing` 的 `from=mac_share`，Windows 用
- * `from=win_share`）。二维码是同一链接在本机生成的静态资产，不请求二维码服务。
- * 修改此值必须重新生成 `public/app-share-qr.png`：
- * `corepack pnpm dlx qrcode -o public/app-share-qr.png -w 288 -q 2 -e M "<URL>"`
- */
-export const SHARE_WEBSITE_URL = "https://sayall.app/?from=win_share";
 
 /**
  * Vokie 官网（2026-10-01 Andy 提供）。
@@ -100,7 +81,7 @@ export const SHARE_WEBSITE_URL = "https://sayall.app/?from=win_share";
  * 同样是 opener 白名单的键：新增 URL 必须同步
  * `src-tauri/capabilities/default.json` 与 `bridge.test.ts` 的白名单断言。
  */
-export const VOKIE_HOMEPAGE_URL = "https://vokie.com/?utm_source=sayall.app";
+export const VOKIE_HOMEPAGE_URL = "https://vokie.com/";
 
 /**
  * Typeless 官网（2026-11-29）：未安装时的安装入口。
@@ -108,33 +89,7 @@ export const VOKIE_HOMEPAGE_URL = "https://vokie.com/?utm_source=sayall.app";
  * 与 Vokie 相同，是 opener 白名单的键：新增 URL 必须同步
  * `src-tauri/capabilities/default.json` 与 `bridge.test.ts` 的白名单断言。
  */
-export const TYPELESS_HOMEPAGE_URL = "https://www.typeless.com/?via=sayall";
-
-/**
- * 推荐页只加载官网（2026-10-18 用户指定），不在 Windows 客户端复制推荐内容。
- * 官网 `/recommendations/` 设置 `X-Frame-Options: DENY`，因此页面由 Tauri
- * 子 WebView 承载；这里只保留「打开官网」兜底所用的公开地址。
- */
-export const RECOMMENDATIONS_URL = "https://sayall.app/recommendations/";
-
-export type RecommendationsPageStatus = "loading" | "ready" | "failed";
-
-export interface RecommendationsPageEvent {
-  generation: number;
-  status: "ready" | "failed";
-  reason?: string | null;
-  /** 仅 ready 事件携带：当前网页能否后退（决定顶部返回条）。 */
-  canGoBack?: boolean | null;
-}
-
-/** 推荐页子 WebView 当前画面快照与逻辑矩形（主 WebView 像素坐标），用于弹窗垫底。 */
-export interface RecommendationsPreview {
-  imageDataUrl: string;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
+export const TYPELESS_HOMEPAGE_URL = "https://www.typeless.com/";
 
 export type ConnectionPhase =
   | "idle"
@@ -1625,19 +1580,9 @@ async function openExternalUrl(url: string): Promise<void> {
   await openUrl(url);
 }
 
-/** 设置页顶部“官网”入口。 */
-export async function openOfficialWebsite(): Promise<void> {
-  await openExternalUrl(OFFICIAL_WEBSITE_URL);
-}
-
 /** 设置页“问题反馈”里的“GitHub”入口。 */
 export async function openGitHubRepository(): Promise<void> {
   await openExternalUrl(GITHUB_REPOSITORY_URL);
-}
-
-/** 键位方案页右上角的「键位方案市场」入口。 */
-export async function openButtonProfilesMarket(): Promise<void> {
-  await openExternalUrl(BUTTON_PROFILES_MARKET_URL);
 }
 
 /** 连接页“Vokie 未安装”提示里的官网入口（2026-10-01）。 */
@@ -1648,112 +1593,6 @@ export async function openVokieHomepage(): Promise<void> {
 /** 连接页 / 向导“Typeless 未安装”提示里的官网入口（2026-11-29）。 */
 export async function openTypelessHomepage(): Promise<void> {
   await openExternalUrl(TYPELESS_HOMEPAGE_URL);
-}
-
-/**
- * 显示推荐页（实际内容是官网页面，由 Rust 侧子 WebView 承载）。
- * 返回本次加载的 generation；迟到的 ready/failed 事件由页面按它丢弃。
- */
-export async function showRecommendationsPage(
-  theme: "light" | "dark",
-  language: EffectiveLanguage = "zh-Hans",
-): Promise<number> {
-  if (!isTauriRuntime()) {
-    throw new Error("当前是浏览器预览，无法在应用内打开推荐页面");
-  }
-  return invoke<number>("show_recommendations", { theme, language });
-}
-
-/** 离开推荐页时隐藏子 WebView；已就绪文档保留，返回时直接显示（与 Mac 一致）。 */
-export async function hideRecommendationsPage(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("hide_recommendations");
-}
-
-/**
- * 推荐页「商务合作」弹窗：抓取子 WebView 当前画面快照（PNG data URL）与逻辑矩形，
- * 由主 WebView 垫在弹窗后面，弹窗就能直接显示在推荐页上。抓图失败调用方回退切页。
- */
-export async function captureRecommendationsPreview(): Promise<RecommendationsPreview> {
-  if (!isTauriRuntime()) {
-    throw new Error("当前是浏览器预览，无法抓取推荐页面快照");
-  }
-  return invoke<RecommendationsPreview>("capture_recommendations_preview");
-}
-
-/** 弹窗打开期间临时隐藏推荐页子 WebView：不卸载页面、不重载、不改 generation。 */
-export async function hideRecommendationsForMailtoDialog(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("hide_recommendations_for_mailto_dialog");
-}
-
-/** 弹窗关闭后恢复推荐页子 WebView（保留原文档与滚动/筛选状态）。 */
-export async function restoreRecommendationsAfterMailtoDialog(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("restore_recommendations_after_mailto_dialog");
-}
-
-/**
- * 同步主界面顶部横幅的实测高度：推荐页子 WebView 在原生层永远浮在 HTML
- * 之上，必须随横幅出现/消失下移让位（2026-12-14 推荐页遮挡横幅）；
- * 横幅不可见时回传 0。失败不阻断——推荐页未创建时命令也可安全调用。
- */
-export async function setRecommendationsPageHeaderOffset(
-  offset: number,
-): Promise<void> {
-  if (!isTauriRuntime()) return;
-  try {
-    await invoke("set_recommendations_header_offset", { offset });
-  } catch {
-    // 旧后端（无该命令）或推荐页不可用：保持原有边界，不打扰主功能。
-  }
-}
-
-/**
- * 系统强调色变化：已就绪的嵌入页原地更新 `--rec-accent` 与 URL 参数，
- * 不重新导航（整页重载会闪出官网 header 和缩放布局）。
- */
-export async function updateRecommendationsAccent(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("update_recommendations_accent");
-}
-
-/**
- * 失败后重试：重新加载**当前**推荐页（保留 `?item=` 详情参数），
- * 而不是回到列表；generation 语义与 `showRecommendationsPage` 相同。
- */
-export async function retryRecommendationsPage(
-  theme: "light" | "dark",
-  language: EffectiveLanguage = "zh-Hans",
-): Promise<number> {
-  if (!isTauriRuntime()) {
-    throw new Error("当前是浏览器预览，无法在应用内打开推荐页面");
-  }
-  return invoke<number>("retry_recommendations", { theme, language });
-}
-
-/** 网页内后退（顶部「返回上一页」）；仅 ready 且 canGoBack 时可用。 */
-export async function goBackRecommendationsPage(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("go_back_recommendations");
-}
-
-/**
- * 加载失败时的「打开官网」：Rust 侧保留当前详情参数并去掉 `embed/theme`
- * 等 App 专用参数，再交给系统浏览器。浏览器预览直接打开列表页。
- */
-export async function openRecommendationsWebsite(
-  language: EffectiveLanguage = "zh-Hans",
-): Promise<void> {
-  if (!isTauriRuntime()) {
-    const url =
-      language === "en"
-        ? "https://sayall.app/en/recommendations/"
-        : RECOMMENDATIONS_URL;
-    window.open(url, "_blank", "noopener,noreferrer");
-    return;
-  }
-  await invoke("open_recommendations_website");
 }
 
 /** Vokie 检测结果：未安装时连接页显示官网入口；已安装但没运行时提示先启动它。 */
@@ -2328,7 +2167,7 @@ export async function listPresetApps(): Promise<PresetAppInfo[]> {
   if (!isTauriRuntime()) {
     // 浏览器预览：展示完整预设表（仅渲染验证）。
     return [
-      { id: "sayall", name: "无线麦 SayAll", installed: true },
+      { id: "sayall", name: "RemoteMic Bridge", installed: true },
       { id: "wechat", name: "微信", installed: true },
       { id: "netease_music", name: "网易云音乐", installed: true },
       { id: "chrome", name: "Chrome 浏览器", installed: true },
@@ -3719,7 +3558,7 @@ export function focusLearnErrorLabel(message: string): string {
     case "no_candidate":
       return t("没有学习成功，请确认目标应用已经打开，再点击它的输入框试一次");
     case "self_foreground":
-      return t("学习期间无线麦在窗口最前面：请等目标应用打开后，再点击它的输入框试一次");
+      return t("学习期间 RemoteMic Bridge在窗口最前面：请等目标应用打开后，再点击它的输入框试一次");
     case "not_foreground":
       return t("目标应用没有在最前面：请点击它的输入框后再试一次");
     case "target_exited":

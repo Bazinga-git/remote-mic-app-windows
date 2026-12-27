@@ -6,7 +6,6 @@ import {
   activateAppForLearning,
   APP_ICON_CHANGED_EVENT,
   audioPhaseLabel,
-  BUTTON_PROFILES_MARKET_URL,
   chordLabel,
   connectionPhaseLabel,
   formatDiagnosticReport,
@@ -20,33 +19,20 @@ import {
   latestMacroDefinitions,
   exportDiagnosticBundle,
   fetchSupplementalUpdateBadge,
-  OFFICIAL_WEBSITE_URL,
   openAppLabel,
-  openButtonProfilesMarket,
   openGitHubRepository,
   openLogDirectory,
-  openOfficialWebsite,
-  openRecommendationsWebsite,
   openTypelessHomepage,
   openVbCableDownloadPage,
   openVokieHomepage,
   registerCommonPhraseAvailability,
   registerPresetAppNames,
   clearPresetAppNames,
-  RECOMMENDATIONS_URL,
   remoteModelLabel,
   saveApplicationLanguage,
   setAppIcon,
   setOpenWindowAtLaunch,
-  SHARE_WEBSITE_URL,
   shortcutCapability,
-  showRecommendationsPage,
-  hideRecommendationsPage,
-  retryRecommendationsPage,
-  goBackRecommendationsPage,
-  captureRecommendationsPreview,
-  hideRecommendationsForMailtoDialog,
-  restoreRecommendationsAfterMailtoDialog,
   takeUpdateCompletedVersion,
   TYPELESS_HOMEPAGE_URL,
   VB_CABLE_DOWNLOAD_URL,
@@ -66,11 +52,7 @@ describe("sharing and app icon sync", () => {
     vi.mocked(invoke).mockReset();
   });
 
-  it("uses the same fixed share URL encoded in the QR asset", () => {
-    expect(SHARE_WEBSITE_URL).toBe("https://sayall.app/?from=win_share");
-  });
-
-  it("notifies the shell immediately after the app icon is applied", async () => {
+    it("notifies the shell immediately after the app icon is applied", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     vi.mocked(invoke).mockResolvedValueOnce("standard");
     const listener = vi.fn<(event: Event) => void>();
@@ -170,13 +152,13 @@ describe("open application labels", () => {
   it("prefixes 打开 with the product naming and keeps Latin spacing", () => {
     expect(openAppLabel("微信")).toBe("打开微信");
     expect(openAppLabel("WorkBuddy")).toBe("打开 WorkBuddy");
-    expect(openAppLabel("无线麦 SayAll")).toBe("打开无线麦 SayAll");
+    expect(openAppLabel("RemoteMic Bridge")).toBe("打开 RemoteMic Bridge");
     expect(openAppLabel("")).toBe("打开应用");
   });
 
   it("summarizes preset and custom open-app actions with the same label", () => {
-    registerPresetAppNames([{ id: "sayall", name: "无线麦 SayAll" }]);
-    expect(actionSummary({ type: "open_app", target: "sayall" })).toBe("打开无线麦 SayAll");
+    registerPresetAppNames([{ id: "sayall", name: "RemoteMic Bridge" }]);
+    expect(actionSummary({ type: "open_app", target: "sayall" })).toBe("打开 RemoteMic Bridge");
     expect(actionSummary({ type: "open_app", target: "C:\\Apps\\Example.exe" })).toBe(
       "打开 Example",
     );
@@ -189,7 +171,7 @@ describe("open application labels", () => {
   // 「自定义应用」这一部分列表。
   it("keeps known preset names when a later registration carries only a partial list", () => {
     registerPresetAppNames([
-      { id: "sayall", name: "无线麦 SayAll" },
+      { id: "sayall", name: "RemoteMic Bridge" },
       { id: "netease_music", name: "网易云音乐" },
     ]);
     registerPresetAppNames([{ id: "C:\\Apps\\WPS.exe", name: "WPS演示" }]);
@@ -278,7 +260,7 @@ describe("phone remote button titles", () => {
     vi.mocked(invoke).mockImplementation(async (command: string) => {
       switch (command) {
         case "list_preset_apps":
-          return [{ id: "sayall", name: "无线麦 SayAll", installed: true }];
+          return [{ id: "sayall", name: "RemoteMic Bridge", installed: true }];
         case "get_combined_actions":
           return {
             formatVersion: 1,
@@ -321,7 +303,7 @@ describe("phone remote button titles", () => {
         .mock.calls.find(([command]) => command === "set_phone_remote_button_titles");
       expect(titlesCall?.[1]).toEqual({
         titles: {
-          home: "打开无线麦 SayA",
+          home: "打开 RemoteM",
           tv: "执行组合动作 1",
           volume_down: "打开常用语",
         },
@@ -598,26 +580,22 @@ describe("VB-CABLE download guidance", () => {
   });
 });
 
-describe("设置页外部入口（官网 / GitHub）", () => {
+describe("设置页外部入口（GitHub）", () => {
   afterEach(() => {
     delete (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
     vi.mocked(openUrl).mockReset();
   });
 
-  it("指向已确认的官网与 Windows 仓库地址", () => {
-    // 2026-10-02 用户指定：官网入口带 `?from=win` 来源标记，便于官网区分来客。
-    expect(OFFICIAL_WEBSITE_URL).toBe("https://sayall.app/?from=win");
+  it("指向 Windows 仓库地址", () => {
     expect(GITHUB_REPOSITORY_URL).toBe("https://github.com/GetSayAll/remote-mic-app-windows");
   });
 
   it("浏览器预览下用新标签打开，不调用 Tauri opener", async () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
 
-    await openOfficialWebsite();
     await openGitHubRepository();
 
-    expect(open).toHaveBeenNthCalledWith(1, OFFICIAL_WEBSITE_URL, "_blank", "noopener,noreferrer");
-    expect(open).toHaveBeenNthCalledWith(2, GITHUB_REPOSITORY_URL, "_blank", "noopener,noreferrer");
+    expect(open).toHaveBeenNthCalledWith(1, GITHUB_REPOSITORY_URL, "_blank", "noopener,noreferrer");
     expect(openUrl).not.toHaveBeenCalled();
     open.mockRestore();
   });
@@ -626,135 +604,42 @@ describe("设置页外部入口（官网 / GitHub）", () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     vi.mocked(openUrl).mockResolvedValue(undefined);
 
-    await openOfficialWebsite();
     await openGitHubRepository();
 
-    // 传出的字符串与 src-tauri/capabilities/default.json 的 allow 列表是同一份
-    // 契约：多一个字符、少一个尾斜杠都会被插件判为 ForbiddenUrl。
     expect(vi.mocked(openUrl).mock.calls.map(([url]) => url)).toEqual([
-      OFFICIAL_WEBSITE_URL,
       GITHUB_REPOSITORY_URL,
     ]);
   });
 
-  it("键位方案市场交给 opener，地址与 capability 白名单逐字一致", async () => {
-    (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    vi.mocked(openUrl).mockResolvedValue(undefined);
-
-    await openButtonProfilesMarket();
-
-    expect(vi.mocked(openUrl)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(openUrl)).toHaveBeenCalledWith(BUTTON_PROFILES_MARKET_URL);
-  });
-
-  it("Typeless 官网交给 opener，地址与 capability 白名单逐字一致", async () => {
+  it("Typeless 官网交给 opener，地址不带任何追踪参数", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     vi.mocked(openUrl).mockResolvedValue(undefined);
 
     await openTypelessHomepage();
 
-    expect(TYPELESS_HOMEPAGE_URL).toBe("https://www.typeless.com/?via=sayall");
+    expect(TYPELESS_HOMEPAGE_URL).toBe("https://www.typeless.com/");
     expect(vi.mocked(openUrl)).toHaveBeenCalledWith(TYPELESS_HOMEPAGE_URL);
   });
 
-  it("Vokie 官网交给 opener，地址与 capability 白名单逐字一致（对齐 Mac utm_source）", async () => {
+  it("Vokie 官网交给 opener，地址不带任何追踪参数", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     vi.mocked(openUrl).mockResolvedValue(undefined);
 
     await openVokieHomepage();
 
-    expect(VOKIE_HOMEPAGE_URL).toBe("https://vokie.com/?utm_source=sayall.app");
+    expect(VOKIE_HOMEPAGE_URL).toBe("https://vokie.com/");
     expect(vi.mocked(openUrl)).toHaveBeenCalledWith(VOKIE_HOMEPAGE_URL);
   });
 });
 
-describe("推荐页入口（官网页面宿主）", () => {
+describe("应用语言与更新事件（清理版）", () => {
   afterEach(() => {
     delete (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
     vi.mocked(invoke).mockReset();
     vi.mocked(openUrl).mockReset();
   });
 
-  it("只指向官网推荐页，不在客户端保存推荐内容", () => {
-    expect(RECOMMENDATIONS_URL).toBe("https://sayall.app/recommendations/");
-  });
-
-  it("浏览器预览下明确不可用，并可直接打开官网", async () => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
-
-    await expect(showRecommendationsPage("light")).rejects.toThrow(
-      "当前是浏览器预览，无法在应用内打开推荐页面",
-    );
-    await openRecommendationsWebsite();
-
-    expect(open).toHaveBeenCalledWith(
-      RECOMMENDATIONS_URL,
-      "_blank",
-      "noopener,noreferrer",
-    );
-    expect(invoke).not.toHaveBeenCalled();
-    open.mockRestore();
-  });
-
-  it("Tauri 运行时按精确命令名调用 Rust，并回传本次加载 generation", async () => {
-    (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    vi.mocked(invoke)
-      .mockResolvedValueOnce(7)
-      .mockResolvedValueOnce(8)
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined);
-
-    await expect(showRecommendationsPage("dark", "en")).resolves.toBe(7);
-    await expect(retryRecommendationsPage("light", "zh-Hans")).resolves.toBe(8);
-    await hideRecommendationsPage();
-    await openRecommendationsWebsite();
-    await goBackRecommendationsPage();
-
-    expect(vi.mocked(invoke).mock.calls).toEqual([
-      ["show_recommendations", { theme: "dark", language: "en" }],
-      ["retry_recommendations", { theme: "light", language: "zh-Hans" }],
-      ["hide_recommendations"],
-      ["open_recommendations_website"],
-      ["go_back_recommendations"],
-    ]);
-  });
-
-  it("商务合作弹窗快照、临时隐藏与恢复走独立命令", async () => {
-    (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    const preview = {
-      imageDataUrl: "data:image/png;base64,AA==",
-      left: 130,
-      top: 32,
-      width: 800,
-      height: 600,
-    };
-    vi.mocked(invoke)
-      .mockResolvedValueOnce(preview)
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined);
-
-    await expect(captureRecommendationsPreview()).resolves.toEqual(preview);
-    await hideRecommendationsForMailtoDialog();
-    await restoreRecommendationsAfterMailtoDialog();
-
-    expect(vi.mocked(invoke).mock.calls).toEqual([
-      ["capture_recommendations_preview"],
-      ["hide_recommendations_for_mailto_dialog"],
-      ["restore_recommendations_after_mailto_dialog"],
-    ]);
-  });
-
-  it("浏览器预览下直接拒绝推荐页快照，不调用后端命令", async () => {
-    await expect(captureRecommendationsPreview()).rejects.toThrow(
-      "当前是浏览器预览，无法抓取推荐页面快照",
-    );
-    await hideRecommendationsForMailtoDialog();
-    await restoreRecommendationsAfterMailtoDialog();
-    expect(invoke).not.toHaveBeenCalled();
-  });
-
-  it("应用语言按 system / zh-Hans / en 原样走 Rust", async () => {
+            it("应用语言按 system / zh-Hans / en 原样走 Rust", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     vi.mocked(invoke)
       .mockResolvedValueOnce("en")
@@ -771,17 +656,7 @@ describe("推荐页入口（官网页面宿主）", () => {
     ]);
   });
 
-  it("英文浏览器预览打开英文推荐页", async () => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    await openRecommendationsWebsite("en");
-    expect(open).toHaveBeenCalledWith(
-      "https://sayall.app/en/recommendations/",
-      "_blank",
-      "noopener,noreferrer",
-    );
-    open.mockRestore();
   });
-});
 
 describe("组合动作：同一条动作只保留最新版本（2026-10-15 现场回归）", () => {
   const make = (macroId: string, version: string, name: string) => ({
@@ -834,7 +709,7 @@ describe("诊断日志目录入口", () => {
 
   it("在 Tauri 运行时按精确命令名交给 Rust，并原样回传目录", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    const directory = "C:\\Users\\probe\\AppData\\Local\\SayAll\\Logs";
+    const directory = "C:\\Users\\probe\\AppData\\Local\\RemoteMic Bridge\\Logs";
     vi.mocked(invoke).mockResolvedValue(directory);
 
     await expect(openLogDirectory()).resolves.toBe(directory);

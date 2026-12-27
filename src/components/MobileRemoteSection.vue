@@ -664,7 +664,7 @@ async function onOpenMobileDownloadPage(): Promise<void> {
     :class="{ 'mac-style': useMacStyle }"
   >
     <div class="mobile-remote-heading">
-      <h2>{{ t("无线麦 SayAll 移动端") }}</h2>
+      <h2>{{ t("RemoteMic Bridge 移动端") }}</h2>
     </div>
 
     <div class="mobile-remote-row" aria-live="polite">
@@ -681,7 +681,7 @@ async function onOpenMobileDownloadPage(): Promise<void> {
       </span>
       <div class="mobile-remote-copy">
         <div class="mobile-remote-title">
-          <h3>{{ t("无线麦 SayAll App") }}</h3>
+          <h3>{{ t("RemoteMic Bridge App") }}</h3>
           <button
             class="mobile-download-pill"
             type="button"
@@ -719,7 +719,7 @@ async function onOpenMobileDownloadPage(): Promise<void> {
             <path d="M2.5 2.5h4.2v4.2H2.5zM11.3 2.5h4.2v4.2h-4.2zM2.5 11.3h4.2v4.2H2.5z" stroke="currentColor" stroke-width="1.2" />
             <path d="M11.3 11.3h1.7v1.7h-1.7zM13.8 13.8h1.7v1.7h-1.7z" fill="currentColor" />
           </svg>
-          <h3>{{ t("用无线麦 SayAll App 连接这台 Windows 电脑") }}</h3>
+          <h3>{{ t("用 RemoteMic Bridge App 连接这台 Windows 电脑") }}</h3>
         </div>
         <p>{{ t("此二维码仅用于连接这台 Windows 电脑。iOS App 会自动查找；找不到时，再扫描二维码连接手机 App。") }}</p>
         <p class="small">{{ t("手机 App 连接二维码短时有效，自动更新。") }}</p>
@@ -748,7 +748,7 @@ async function onOpenMobileDownloadPage(): Promise<void> {
         </svg>
       </span>
       <div class="mobile-remote-copy">
-        <h3>{{ t("无线麦 SayAll 微信小程序") }}</h3>
+        <h3>{{ t("RemoteMic Bridge 微信小程序") }}</h3>
         <p>{{ t("微信扫码即可连接，手机和这台电脑可使用不同网络。") }}</p>
       </div>
       <div class="mobile-remote-actions">
@@ -800,7 +800,7 @@ async function onOpenMobileDownloadPage(): Promise<void> {
           </svg>
         </div>
         <h2 id="phone-approval-title">{{ t("允许“{device}”连接？", { device: iosApproval.deviceName }) }}</h2>
-        <p>{{ t("这台手机将连接无线麦 SayAll，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。请确认手机屏幕上的校验码与下方一致。") }}</p>
+        <p>{{ t("这台手机将连接 RemoteMic Bridge，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。请确认手机屏幕上的校验码与下方一致。") }}</p>
         <div class="mobile-pairing-label">{{ t("校验码") }}</div>
         <div class="mobile-pairing-code" :aria-label="t('校验码 {code}', { code: iosApproval.pairingCode })">
           {{ iosApproval.pairingCode }}

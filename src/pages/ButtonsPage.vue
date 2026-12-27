@@ -1030,7 +1030,7 @@ function configureFocusProfile(): void {
 function focusFailureLabel(reason: string): string {
   switch (reason) {
     case "self_foreground":
-      return t("当前就是无线麦自己的窗口，无需聚焦");
+      return t("当前就是 RemoteMic Bridge自己的窗口，无需聚焦");
     case "no_candidate":
       return t("没有找到可用的输入框");
     case "not_foreground":
@@ -1232,7 +1232,7 @@ function blockUnsupportedReplacement(): boolean {
   }
   unsupportedReplaceArmed.value = true;
   statusMessage.value = t(
-    "这个动作来自更新版本，当前版本只保留、不执行。再次选择任意动作将替换它；如需保留原动作，请升级无线麦。",
+    "这个动作来自更新版本，当前版本只保留、不执行。再次选择任意动作将替换它；如需保留原动作，请升级 RemoteMic Bridge。",
   );
   return true;
 }
@@ -2007,7 +2007,7 @@ function holdRepeatBlockedReason(
     return t("“单击”的动作只执行一次（组合快捷键、打开应用等），不能连续执行；改成单个按键后可选");
   }
   if (!isKnownButtonAction(actions.long)) {
-    return t("这个按键的长按动作来自更新版本，当前版本无法判断能否连续执行；请先升级无线麦");
+    return t("这个按键的长按动作来自更新版本，当前版本无法判断能否连续执行；请先升级 RemoteMic Bridge");
   }
   if (actions.long.type !== "disabled") {
     // 指路前先确认「重复长按动作」真的可选：长按动作只执行一次时它同样是
@@ -2566,7 +2566,7 @@ const mobileOnlyControl = computed(() =>
   isMobileOnlyControl(props.runtime?.phoneRemote, connectionInfo.value?.phase),
 );
 const remoteInfoTitle = computed(() =>
-  mobileOnlyControl.value ? t("无线麦 SayAll 移动端") : deviceLabel.value,
+  mobileOnlyControl.value ? t("RemoteMic Bridge 移动端") : deviceLabel.value,
 );
 const remoteInfoStatus = computed(() =>
   mobileOnlyControl.value
@@ -3218,7 +3218,7 @@ onUnmounted(() => {
           v-if="selectedAction && !isKnownButtonAction(selectedAction)"
           class="muted editor-note unsupported-action-note"
         >
-          {{ t("这个动作来自更新版本：当前版本保留它但不执行。选择下面的任意动作后，再选一次才会替换它；如需使用原动作，请升级无线麦。") }}
+          {{ t("这个动作来自更新版本：当前版本保留它但不执行。选择下面的任意动作后，再选一次才会替换它；如需使用原动作，请升级 RemoteMic Bridge。") }}
         </p>
         <section v-for="group in shortcutPresetGroups" :key="group.label" class="action-section">
           <h4 class="action-section-title">{{ group.label }}</h4>
@@ -3810,7 +3810,7 @@ onUnmounted(() => {
     <p v-if="statusMessage" class="operation-message mapping-status">{{ statusMessage }}</p>
     <p v-if="mappingActionError" class="error-text">{{ mappingActionError }}</p>
     <p v-if="(mappingSnapshot?.uipiBlocked ?? 0) > 0" class="operation-message mapping-status">
-      {{ t("有按键没能送达：当前窗口的应用以管理员身份运行时，Windows 会拦截无线麦发送的按键。请取消它的“以管理员身份运行”后再试。") }}
+      {{ t("有按键没能送达：当前窗口的应用以管理员身份运行时，Windows 会拦截 RemoteMic Bridge发送的按键。请取消它的“以管理员身份运行”后再试。") }}
     </p>
     <RegisteredAppsDialog v-if="appPickerOpen" :known-apps="mappings.applications ?? []" :saving="busy" :save-error="appPickerError" @close="appPickerOpen = false; unsupportedReplaceArmed = false" @select="selectApp" />
     <div v-if="showProfileSaveDialog" class="profile-save-overlay" @click.self="closeProfileSaveDialog">

@@ -1,7 +1,7 @@
 // English strings for settings. Key = exact Chinese source passed to t().
 export default {
   // 顶部概览
-  "无线麦 SayAll 应用图标": "SayAll app icon",
+  "RemoteMic Bridge 应用图标": "RemoteMic Bridge app icon",
   "让语音触手可及": "Voice within reach",
   "当前版本": "Current Version",
   "可更新": "Update Available",
@@ -102,8 +102,8 @@ export default {
 
   // 问题反馈
   "问题反馈": "Feedback",
-  "反馈无线麦 SayAll 的问题，或提出改进建议。":
-    "Report a problem or suggest an improvement for SayAll.",
+  "反馈 RemoteMic Bridge 的问题，或提出改进建议。":
+    "Report a problem or suggest an improvement for RemoteMic Bridge.",
   "官网": "Website",
 
   // 设置保存失败（IPC 原始错误只进日志）

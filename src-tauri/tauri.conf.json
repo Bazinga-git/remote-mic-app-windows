@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "无线麦 SayAll",
+  "productName": "RemoteMic Bridge",
   "version": "2.0.5",
-  "identifier": "app.getsayall.remote-mic.windows",
+  "identifier": "com.remotemic.bridge",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:2430",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "SayAll 1.9.12",
+        "title": "RemoteMic Bridge",
         "width": 1066.67,
         "height": 772,
         "minWidth": 1066.67,
@@ -33,11 +33,11 @@
     "targets": [
       "nsis"
     ],
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "publisher": "GetSayAll",
     "category": "Productivity",
-    "shortDescription": "把 RC001/RC003 遥控器的语音和按键桥接到 Windows",
-    "longDescription": "无线麦 SayAll Windows 版通过公开 Windows API 接收 RC001 和 RC003 遥控器的语音和普通按键。",
+    "shortDescription": "RemoteMic Bridge 遥控器语音与按键桥接（去广告/去会员个人清理版）",
+    "longDescription": "通过公开 Windows API 接收 RC001/RC003 遥控器的语音与按键，并桥接到 Windows 输入。",
     "icon": [
       "icons/app-icons/faceted-duck-256.png",
       "icons/app-icons/faceted-duck.ico"
@@ -59,7 +59,7 @@
         "installerHooks": "windows/installer-hooks.nsh",
         "template": "windows/installer.nsi",
         "uninstallerIcon": "icons/app-icons/faceted-duck.ico",
-        "startMenuFolder": "无线麦 SayAll"
+        "startMenuFolder": "RemoteMic Bridge"
       }
     },
     "resources": [
@@ -71,8 +71,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcyRUY0RDUwOEQ1ODAyNDgKUldSSUFsaU5VRTN2Y3ZleWlGT3AzSHpNZk5ka09TZFZRUHRsci9BVXJacmU0QTljSElnd0RydTQK",
       "endpoints": [
-        "https://download.sayall.app/windows/channels/stable/latest.json",
-        "https://github.com/GetSayAll/remote-mic-app-windows/releases/latest/download/latest.json"
+        "https://127.0.0.1:9/latest.json"
       ],
       "windows": {
         "installMode": "passive"

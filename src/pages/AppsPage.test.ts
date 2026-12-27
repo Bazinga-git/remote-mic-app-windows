@@ -490,7 +490,7 @@ describe("APP adaptation page", () => {
     expect(wrapper.find(".binding-card .section-divider").exists()).toBe(true);
     expect(wrapper.find(".binding-card .danger-link").exists()).toBe(true);
     expect(wrapper.text()).not.toContain("0 处");
-    expect(wrapper.text()).not.toContain("只删除 SayAll 保存的设置");
+    expect(wrapper.text()).not.toContain("只删除 RemoteMic Bridge 保存的设置");
     await wrapper.findAll("button").find((button) => button.text() === "删除这个 App 的设置")!.trigger("click");
     await flushPromises();
     expect(wrapper.find(".confirm-dialog").exists()).toBe(true);

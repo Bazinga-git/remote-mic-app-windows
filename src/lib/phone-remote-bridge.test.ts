@@ -77,7 +77,7 @@ describe("phone remote browser preview state", () => {
     );
   });
 
-  it("opens the mobile download page and keeps both download URLs on the opener allowlist", async () => {
+  it("手机版下载链接移出 opener 白名单（清理版）", async () => {
     const capabilities = JSON.parse(
       readFileSync(join(process.cwd(), "src-tauri/capabilities/default.json"), "utf8"),
     ) as { permissions: Array<string | { identifier?: string; allow?: Array<{ url: string }> }> };
@@ -86,10 +86,13 @@ describe("phone remote browser preview state", () => {
         typeof permission === "object" && permission.identifier === "opener:allow-open-url",
     );
     const allowlist = opener?.allow.map(({ url }) => url) ?? [];
-    expect(allowlist).toContain(MOBILE_DOWNLOAD_PAGE_URL);
-    expect(allowlist).toContain(IOS_APP_STORE_URL);
-    expect(allowlist).toContain(ANDROID_DOWNLOAD_URL);
+    expect(allowlist).not.toContain(MOBILE_DOWNLOAD_PAGE_URL);
+    expect(allowlist).not.toContain(IOS_APP_STORE_URL);
+    expect(allowlist).not.toContain(ANDROID_DOWNLOAD_URL);
     expect(allowlist).not.toContain(ANDROID_GOOGLE_PLAY_URL);
+    expect(allowlist).not.toContain("https://sayall.app/?from=win");
+    expect(allowlist).not.toContain("https://vokie.com/?utm_source=sayall.app");
+    expect(allowlist).not.toContain("https://www.typeless.com/?via=sayall");
 
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     await openMobileDownloadPage();

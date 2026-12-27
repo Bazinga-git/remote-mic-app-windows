@@ -1,7 +1,7 @@
 // English strings for common. Key = exact Chinese source passed to t().
 export default {
   // 产品名
-  "无线麦 SayAll": "SayAll",
+  "RemoteMic Bridge": "RemoteMic Bridge",
   "设置页面": "Page navigation",
   // 通用动作
   "取消": "Cancel",
@@ -21,8 +21,8 @@ export default {
     "Some antivirus apps may treat this feature as a risk and block or turn it off, which can make the keys stop working or prevent it from turning on.",
   "个别游戏带有防作弊保护，可能和这个功能合不来：表现为按键失灵、游戏打不开等。玩这类游戏前，建议先把「自定义按键」关掉。":
     "Some games use anti-cheat protection that may conflict with this feature, causing keys to stop working or the game to fail to open. Turn off “Custom button” before playing these games.",
-  "无线麦只读取这个遥控器的按键，不收集、不上传任何其他信息。随时可以关闭，关闭后一切恢复原样。":
-    "SayAll only reads this remote's keys. It does not collect or upload any other information. You can turn it off at any time; everything returns to normal.",
+  "RemoteMic Bridge只读取这个遥控器的按键，不收集、不上传任何其他信息。随时可以关闭，关闭后一切恢复原样。":
+    "RemoteMic Bridge only reads this remote's keys. It does not collect or upload any other information. You can turn it off at any time; everything returns to normal.",
   "开启": "Enable",
   // 电量指示与会员锁标
   "电量未知": "Battery level unknown",
@@ -34,7 +34,7 @@ export default {
   "无法读取运行状态，请稍后重试。": "Couldn't read the app status. Please try again later.",
   "发现新版本 {version}": "Update available: {version}",
   // 更新完成提示（对齐 Mac update.completed.*）
-  "无线麦已更新": "SayAll Updated",
+  "RemoteMic Bridge已更新": "RemoteMic Bridge Updated",
   "已成功更新到版本 {version}。": "Successfully updated to version {version}.",
   // 覆盖升级/应用内升级后的按键待重启全局横幅（2026-12-10）。
   "如果还要用语音输入，请先安装 VB-CABLE，装好后重启一次电脑；语音和遥控器按键都会准备好，只需要重启这一次。重启前普通按键仍可正常使用。（用开始菜单里的「重启」，不要选「关机」）":

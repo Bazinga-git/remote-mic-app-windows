@@ -99,7 +99,6 @@ import {
 } from "../onboarding/remote-state";
 import { layoutLogDetail, measureOnboardingLayout } from "../onboarding/layout-snapshot";
 import StepSide from "../components/onboarding/StepSide.vue";
-import HelpQrDialog from "../components/HelpQrDialog.vue";
 import { privateOnboardingExtension } from "../private/onboarding-extension";
 import type {
   OnboardingExtensionGate,
@@ -142,7 +141,6 @@ const setupNotice = computed(
   () => repairRestartNotice.value ?? buildSetupNotice(setupRequirements.value, "onboarding"),
 );
 // 「配置有问题？」二维码弹窗：只在本页打开/关闭，不写任何状态。
-const helpDialogOpen = ref(false);
 const wizardStartedAt = Math.round(performance.now());
 const completing = ref(false);
 /** 设置页重新运行的向导（此前走过向导）：允许“跳过向导”直接回到主界面。 */
@@ -447,7 +445,7 @@ async function repairSetupPhoneService(): Promise<void> {
         detail: "restart",
       });
     } else {
-      setupFeedback.value = t("修复没有完成，请到官网 sayall.app 重新下载并运行无线麦 SayAll 安装包；也可以稍后再点「修复」重试。");
+      setupFeedback.value = t("修复没有完成，请重新运行安装包修复，或稍后再点「修复」重试。");
       reportStepAction(step.value, "repair_phone_service", "failed", {
         elapsedMs: actionElapsed(started),
         detail: "failed",
@@ -456,7 +454,7 @@ async function repairSetupPhoneService(): Promise<void> {
   } catch (error) {
     logRawError("repair_phone_service", error);
     await refreshSetupRequirements();
-    setupFeedback.value = t("修复没有完成，请到官网 sayall.app 重新下载并运行无线麦 SayAll 安装包；也可以稍后再点「修复」重试。");
+    setupFeedback.value = t("修复没有完成，请重新运行安装包修复，或稍后再点「修复」重试。");
     reportStepAction(step.value, "repair_phone_service", "failed", {
       elapsedMs: actionElapsed(started),
       detail: "error",
@@ -2118,7 +2116,7 @@ function startVoiceToolLaunchPoll(tool: VoiceToolApp): void {
 }
 
 /**
- * 用户从任务栏/开始菜单自行打开 Vokie / Typeless 后回到 SayAll 时，窗口会重新
+ * 用户从任务栏/开始菜单自行打开 Vokie / Typeless 后回到 RemoteMic Bridge 时，窗口会重新
  * 获得焦点；这里顺手复查一次，让「已经打开了」也能自动勾选，而不只依赖
  * 我们替用户点「打开」的那条启动路径。手动「重新检测」仍是最终兜底。
  */
@@ -3537,14 +3535,6 @@ async function retryVoiceTest(): Promise<void> {
             >
               {{ logDirectoryButtonText }}
             </button>
-            <button
-              class="onboarding-diagnostics-button"
-              type="button"
-              aria-haspopup="dialog"
-              @click="helpDialogOpen = true"
-            >
-              {{ t("配置有问题？扫码关注抖音、小红书，了解教程") }}
-            </button>
             <span
               v-if="logDirectoryMessage"
               class="onboarding-diagnostics-message"
@@ -3583,8 +3573,6 @@ async function retryVoiceTest(): Promise<void> {
     </main>
 
     <p v-if="saveMessage" class="onboarding-error">{{ saveMessage }}</p>
-
-    <HelpQrDialog v-if="helpDialogOpen" @close="helpDialogOpen = false" />
   </div>
 </template>
 

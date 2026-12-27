@@ -15,7 +15,7 @@ const controlFeatureText = computed(
 
 <template>
   <section class="onboarding-step">
-    <h1>{{ t("让手边的设备成为随手可用的无线麦 SayAll") }}</h1>
+    <h1>{{ t("让手边的设备成为随手可用的 RemoteMic Bridge") }}</h1>
     <p class="onboarding-lede">
       {{ t("我们会一起选择控制方式，完成设备连接、语音输出设备和真实语音检查，让你第一次使用时就知道每一部分都在正常工作") }}
     </p>

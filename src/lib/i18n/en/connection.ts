@@ -39,28 +39,28 @@ export default {
   "移动端：": "Mobile:",
   "长按：按住说话，松开结束。": "Hold: press and hold while speaking, then release.",
   "点按：按一下开始，说完再点一下结束。": "Tap: tap once to start, then tap again when you finish.",
-  "Typeless 本身只认点按；用遥控器时，按住说话就行，无线麦会自动转换。":
-    "Typeless only accepts taps. With the remote, just press and hold; SayAll converts it automatically.",
+  "Typeless 本身只认点按；用遥控器时，按住说话就行，RemoteMic Bridge会自动转换。":
+    "Typeless only accepts taps. With the remote, just press and hold; RemoteMic Bridge converts it automatically.",
   "Vokie 的触发方式": "How Vokie is triggered",
   "Typeless 的触发方式": "How Typeless is triggered",
-  "Vokie 使用默认的右 Alt，SayAll 与它保持一致":
-    "Vokie uses the default Right Alt; SayAll matches it",
-  "SayAll 会把按住说话转成两次右 Alt 点按":
-    "SayAll turns hold-to-talk into two Right Alt taps",
+  "Vokie 使用默认的右 Alt，RemoteMic Bridge 与它保持一致":
+    "Vokie uses the default Right Alt; RemoteMic Bridge matches it",
+  "RemoteMic Bridge 会把按住说话转成两次右 Alt 点按":
+    "RemoteMic Bridge turns hold-to-talk into two Right Alt taps",
   "固定触发；保持 Vokie 默认的右 Alt 即可。":
     "Fixed trigger; keep Vokie's default Right Alt.",
-  "只认点按；用遥控器时按住说话，SayAll 会自动转换。":
-    "Tap-only; with the remote, hold to talk and SayAll converts it automatically.",
-  "使用默认的右 Alt；SayAll 会把遥控器语音键转成右 Alt":
-    "Uses the default Right Alt; SayAll turns the remote's voice button into Right Alt",
+  "只认点按；用遥控器时按住说话，RemoteMic Bridge 会自动转换。":
+    "Tap-only; with the remote, hold to talk and RemoteMic Bridge converts it automatically.",
+  "使用默认的右 Alt；RemoteMic Bridge 会把遥控器语音键转成右 Alt":
+    "Uses the default Right Alt; RemoteMic Bridge turns the remote's voice button into Right Alt",
   "在 Vokie 的麦克风里选 CABLE Output": "Select CABLE Output as Vokie's microphone",
   "Vokie 的按住说话快捷键保持默认的右 Alt":
     "Keep Vokie's hold-to-talk shortcut at the default Right Alt",
-  "SayAll 的语音键已自动设为右 Alt，不用再改":
-    "SayAll's voice button is already set to Right Alt; no change needed",
+  "RemoteMic Bridge 的语音键已自动设为右 Alt，不用再改":
+    "RemoteMic Bridge's voice button is already set to Right Alt; no change needed",
   "在要写字的地方按住遥控器语音键": "In the text field, hold the remote's voice button",
-  "只认点按；SayAll 会把遥控器按住转换成两次右 Alt 点按":
-    "Tap-only; SayAll turns holding the remote into two Right Alt taps",
+  "只认点按；RemoteMic Bridge 会把遥控器按住转换成两次右 Alt 点按":
+    "Tap-only; RemoteMic Bridge turns holding the remote into two Right Alt taps",
   "在 Typeless 的麦克风里选 CABLE Output": "Select CABLE Output as Typeless's microphone",
   "将 Typeless 的「语音输入」快捷键改为右 Alt":
     "Change Typeless's Voice Input shortcut to Right Alt",
@@ -94,7 +94,7 @@ export default {
   "已退出 Vokie。": "Vokie has quit.",
   "已退出 Typeless。": "Typeless has quit.",
   "没有权限退出，请从任务栏或任务管理器手动退出。":
-    "SayAll does not have permission to quit it. Quit it from the taskbar or Task Manager.",
+    "RemoteMic Bridge does not have permission to quit it. Quit it from the taskbar or Task Manager.",
   "若退出后仍在运行，请从任务栏或任务管理器手动退出。":
     "If it is still running after quitting, quit it from the taskbar or Task Manager.",
   "没有找到正在运行的应用；请点“重新检测”。":
@@ -103,8 +103,8 @@ export default {
     "Could not quit it. Quit it from the taskbar or Task Manager.",
   "检测到 Typeless 正在运行：它和 Vokie 都用右 Alt，Vokie 收不到语音键。要用 Vokie，请先退出 Typeless。":
     "Typeless is running. It and Vokie both use Right Alt, so Vokie cannot receive the voice button. Quit Typeless before using Vokie.",
-  "Typeless 本身只认“按一下开始、再按一下结束”，无线麦会替你发两次右 Alt 点按；请先把 Typeless 的“语音输入”改为右 Alt。用遥控器时按住说话即可。":
-    "Typeless itself only supports “tap once to start, tap again to stop”. SayAll sends two Right Alt taps for you; first change Typeless's Voice Input to Right Alt. With the remote, just press and hold to talk.",
+  "Typeless 本身只认“按一下开始、再按一下结束”，RemoteMic Bridge会替你发两次右 Alt 点按；请先把 Typeless 的“语音输入”改为右 Alt。用遥控器时按住说话即可。":
+    "Typeless itself only supports “tap once to start, tap again to stop”. RemoteMic Bridge sends two Right Alt taps for you; first change Typeless's Voice Input to Right Alt. With the remote, just press and hold to talk.",
   "流式显示，智能整理，不占用输入法":
     "Shows text live, organizes speech intelligently, does not replace your input method",
   "语音输入工具": "Voice Input Tool",
@@ -203,7 +203,7 @@ export default {
   "最近一次语音可能不完整": "The last voice session may have been incomplete",
   "可以换一个 USB 接口再试": "Try another USB port",
   "如果遥控器是通过外接 USB 蓝牙适配器连接的，换一个 USB 2.0 接口再试（通常是黑色接口）；部分 USB 3.0 接口会干扰蓝牙。换好后重新插拔适配器，应用会继续自动重试。":
-    "If the remote uses an external USB Bluetooth adapter, try a USB 2.0 port (usually black). Some USB 3.0 ports can interfere with Bluetooth. Reconnect the adapter and SayAll will keep retrying.",
+    "If the remote uses an external USB Bluetooth adapter, try a USB 2.0 port (usually black). Some USB 3.0 ports can interfere with Bluetooth. Reconnect the adapter and RemoteMic Bridge will keep retrying.",
   "连接": "Connect",
   "已连接": "Connected",
   "未连接": "Not connected",
@@ -300,8 +300,8 @@ export default {
   "选择语音工具": "Choose voice tool",
   "选择要用的语音工具": "Choose the voice tool you want to use",
   "语音输入工具的触发方式": "How the voice input tool is triggered",
-  "「语音输入工具」与 SayAll 使用同一个语音键":
-    "Voice Input Tool and SayAll use the same voice trigger key",
+  "「语音输入工具」与 RemoteMic Bridge 使用同一个语音键":
+    "Voice Input Tool and RemoteMic Bridge use the same voice trigger key",
   "语音触发键": "Voice trigger",
   "遥控器语音键替你按哪个键": "Which key the remote's voice button presses",
   "按住遥控器语音键": "Hold the remote's voice button",
@@ -324,8 +324,8 @@ export default {
     "Set the same voice trigger key in Voice Input Tool as shown above",
   "一次性设置": "One-time setup",
   "在工具的麦克风里选 CABLE Output": "Select CABLE Output as the microphone in the tool",
-  "SayAll 的语音键与第 2 步选的键一致":
-    "SayAll's voice trigger key matches the one chosen in step 2",
+  "RemoteMic Bridge 的语音键与第 2 步选的键一致":
+    "RemoteMic Bridge's voice trigger key matches the one chosen in step 2",
   "每次使用": "Every time you use it",
   "说一句话": "Say a sentence",
   "说完松开即可": "Release when you finish",
@@ -350,8 +350,8 @@ export default {
   "按住说，松开停；目标工具用同一个键":
     "Hold to speak, release to stop; use the same key in your target tool",
   "「{tool}」的触发方式": "How {tool} is triggered",
-  "「{tool}」与 SayAll 使用同一个语音键":
-    "{tool} and SayAll use the same voice trigger key",
+  "「{tool}」与 RemoteMic Bridge 使用同一个语音键":
+    "{tool} and RemoteMic Bridge use the same voice trigger key",
   "检查并修改": "Check and edit",
   "官网": "Website",
   "未安装": "Not installed",
@@ -370,12 +370,12 @@ export default {
     "Choose **CABLE Output** as the microphone in **{tool}**",
   "在**工具麦克风**里选 **CABLE Output**":
     "Choose **CABLE Output** as the microphone in your tool",
-  "SayAll 的语音键也设为 **{key}**":
-    "Also set SayAll's voice trigger key to **{key}**",
+  "RemoteMic Bridge 的语音键也设为 **{key}**":
+    "Also set RemoteMic Bridge's voice trigger key to **{key}**",
   "将 Typeless 的「语音输入」快捷键改为**右 Alt**":
     "Change Typeless's “Voice Input” shortcut to **Right Alt**",
-  "SayAll 的语音键已自动设为**右 Alt**，不用再改":
-    "SayAll's voice trigger key is already set to **Right Alt**; no change needed",
+  "RemoteMic Bridge 的语音键已自动设为**右 Alt**，不用再改":
+    "RemoteMic Bridge's voice trigger key is already set to **Right Alt**; no change needed",
   "前往下载": "Download",
   "「{tool}」未安装": "{tool} is not installed",
   "安装后才能打开并使用「{tool}」": "Install {tool} before opening and using it",
@@ -502,8 +502,8 @@ export default {
     "Do not use the same shortcut as another voice tool.",
   "Typeless 的「语音输入」快捷键要与第 3 步一致。":
     "Typeless's “Voice Input” shortcut must match the one selected in step 3.",
-  "Typeless 使用点按触发，无线麦会自动把遥控器按键转换成点按。":
-    "Typeless uses tap-to-talk; SayAll converts the remote's voice button into two taps automatically.",
+  "Typeless 使用点按触发，RemoteMic Bridge会自动把遥控器按键转换成点按。":
+    "Typeless uses tap-to-talk; RemoteMic Bridge converts the remote's voice button into two taps automatically.",
   "多个语音工具不要设同一个快捷键。":
     "Do not assign the same shortcut to multiple voice tools.",
   "完成语音工具内设置": "Finish setting up the voice tool",

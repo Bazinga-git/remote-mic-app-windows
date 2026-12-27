@@ -438,7 +438,7 @@ onUnmounted(() => {
 
     <template v-if="strategy === 'recorded_element'">
       <p class="hint">
-        {{ t("点击后会立即打开目标 APP。请在 3 秒内点击需要聚焦的输入框；无线麦 SayAll 只记录辅助功能特征，不读取输入内容。") }}
+        {{ t("点击后会立即打开目标 APP。请在 3 秒内点击需要聚焦的输入框；RemoteMic Bridge 只记录辅助功能特征，不读取输入内容。") }}
       </p>
       <div class="actions">
         <button class="primary" type="button" :disabled="controlsDisabled || learnBusy" @click="startFocusLearning">

@@ -17,7 +17,7 @@ describe("sidebar", () => {
     });
 
     expect(wrapper.find(".sidebar-footer").exists()).toBe(false);
-    expect(wrapper.get(".sidebar-brand").text()).toContain("SayAll");
+    expect(wrapper.get(".sidebar-brand").text()).toContain("RemoteMic Bridge");
     expect(wrapper.get(".brand-version").text()).toBe("0.5.0");
     expect(wrapper.get(".sidebar-brand img").attributes("src")).toBe(
       "/app-icon-faceted-duck.webp",
@@ -40,9 +40,7 @@ describe("sidebar", () => {
       "语音输入",
       // 2026-11-09：聚焦与翻页紧跟在按键之后（对齐 Mac）。
       "聚焦与翻页",
-      // 2026-10-25 用户指定：推荐放在连接上方。
       "组合动作",
-      "推荐",
       "连接",
       "回眸",
       "设置",
@@ -53,18 +51,15 @@ describe("sidebar", () => {
     expect(voiceIcon.findAll("path")).toHaveLength(5);
     // APP 适配入口使用四宫格图标（对齐 Mac square.grid.2x2）。
     expect(items[2].get("svg").findAll("path")).toHaveLength(4);
-    // 推荐入口使用 Mac 的 sparkles 语义图标（大四角星 + 两颗小星）。
-    const recommendationIcon = items[4].get("svg");
-    expect(recommendationIcon.findAll("path")).toHaveLength(3);
     // 回眸入口使用 SF text.bubble.fill 的实心气泡 + 镂空文字；紧挨设置上方。
-    expect(items[6].text()).toBe("回眸");
-    const bubblePaths = items[6].get("svg").findAll("path");
+    expect(items[5].text()).toBe("回眸");
+    const bubblePaths = items[5].get("svg").findAll("path");
     expect(bubblePaths).toHaveLength(1);
     expect(bubblePaths[0].attributes("fill")).toBe("currentColor");
     expect(bubblePaths[0].attributes("fill-rule")).toBe("evenodd");
     // 组合动作入口使用层叠方块图标（3 条描边）。
     expect(items[3].get("svg").findAll("path")).toHaveLength(3);
-    const settingsIcon = items[7].get("svg");
+    const settingsIcon = items[6].get("svg");
     // 齿轮形状：外圈齿形 + 中央圆孔（区别于旧「关于」的 info.circle 单圆）。
     const paths = settingsIcon.findAll("path");
     expect(paths).toHaveLength(2);
@@ -160,7 +155,6 @@ describe("sidebar", () => {
       "Voice Input",
       "Focus/Scroll",
       "Routines",
-      "Picks",
       "Connection",
       "Reflections",
       "Settings",
@@ -175,7 +169,6 @@ describe("sidebar", () => {
       "Voice Input",
       "Focus/Scroll",
       "Routines",
-      "Picks",
       "Connection",
       "Reflections",
       "Settings",
@@ -188,23 +181,23 @@ describe("sidebar", () => {
     const wrapper = mount(Sidebar, {
       props: {
         activePage: "settings",
-        pageBadges: { recommendations: "有新的精选推荐" },
+        pageBadges: { connection: "连接状态已更新" },
       },
     });
 
-    const recommendations = wrapper
+    const target = wrapper
       .findAll(".nav-item")
-      .find((item) => item.text() === "推荐");
-    expect(recommendations).toBeTruthy();
-    expect(recommendations!.classes()).toContain("has-badge");
-    expect(recommendations!.attributes("aria-description")).toBe("有新的精选推荐");
-    const dot = recommendations!.get(".nav-badge");
+      .find((item) => item.text() === "连接");
+    expect(target).toBeTruthy();
+    expect(target!.classes()).toContain("has-badge");
+    expect(target!.attributes("aria-description")).toBe("连接状态已更新");
+    const dot = target!.get(".nav-badge");
     expect(dot.attributes("aria-hidden")).toBe("true");
     expect(dot.element.nextElementSibling).toBeNull();
 
     const others = wrapper
       .findAll(".nav-item")
-      .filter((item) => item.text() !== "推荐");
+      .filter((item) => item.text() !== "连接");
     expect(others.some((item) => item.find(".nav-badge").exists())).toBe(false);
     expect(others.some((item) => item.attributes("aria-description") !== undefined)).toBe(false);
   });
@@ -226,30 +219,30 @@ describe("sidebar", () => {
     expect(wrapper.get(".profile-nav-item").find(".nav-badge").exists()).toBe(false);
   });
 
-  it("推荐红点与应用更新红点可在侧栏同时独立显示", () => {
+  it("两个页面的红点可在侧栏同时独立显示", () => {
     const wrapper = mount(Sidebar, {
       props: {
         activePage: "buttons",
         pageBadges: {
-          recommendations: "有新的精选推荐",
+          connection: "连接状态已更新",
           settings: "有新版本可用",
         },
       },
     });
-    const recommendations = wrapper
+    const connection = wrapper
       .findAll(".nav-item")
-      .find((item) => item.text() === "推荐");
+      .find((item) => item.text() === "连接");
     const settings = wrapper.findAll(".nav-item").find((item) => item.text() === "设置");
 
-    expect(recommendations!.find(".nav-badge").exists()).toBe(true);
+    expect(connection!.find(".nav-badge").exists()).toBe(true);
     expect(settings!.find(".nav-badge").exists()).toBe(true);
     expect(wrapper.findAll(".nav-badge")).toHaveLength(2);
-    expect(recommendations!.attributes("aria-description")).toBe("有新的精选推荐");
+    expect(connection!.attributes("aria-description")).toBe("连接状态已更新");
     expect(settings!.attributes("aria-description")).toBe("有新版本可用");
   });
 
   it("公开构建不传 pageBadges 时侧栏没有任何红点或无障碍说明", () => {
-    const wrapper = mount(Sidebar, { props: { activePage: "recommendations" } });
+    const wrapper = mount(Sidebar, { props: { activePage: "connection" } });
 
     expect(wrapper.find(".nav-badge").exists()).toBe(false);
     expect(wrapper.findAll(".nav-item").some((item) => item.classes().includes("has-badge"))).toBe(

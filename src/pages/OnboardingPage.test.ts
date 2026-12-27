@@ -684,7 +684,7 @@ describe("Onboarding wizard shell", () => {
     expect(wrapper.find(".setup-notice").text()).toContain("按键和语音还没有安装好");
   });
 
-  it("修复失败：提示去官网重新下载安装包", async () => {
+  it("修复失败：提示重新运行安装包修复", async () => {
     mocks.getOnboardingState.mockResolvedValue(activeState("remote"));
     mocks.getSetupRequirements.mockResolvedValue({
       rebootRequired: true,
@@ -702,11 +702,11 @@ describe("Onboarding wizard shell", () => {
     await flushPromises();
     await wrapper.find(".setup-notice-action").trigger("click");
     await flushPromises();
-    expect(wrapper.find(".setup-notice-feedback").text()).toContain("sayall.app");
+    expect(wrapper.find(".setup-notice-feedback").text()).toContain("重新运行安装包修复");
     expect(wrapper.find(".setup-notice").text()).toContain("按键和语音还没有安装好");
   });
 
-  it("修复成功但需重开应用：提示重新打开无线麦", async () => {
+  it("修复成功但需重开应用：提示重新打开 RemoteMic Bridge", async () => {
     mocks.getOnboardingState.mockResolvedValue(activeState("remote"));
     mocks.getSetupRequirements.mockResolvedValue({
       rebootRequired: true,
@@ -725,13 +725,13 @@ describe("Onboarding wizard shell", () => {
     await flushPromises();
     await wrapper.find(".setup-notice-action").trigger("click");
     await flushPromises();
-    expect(wrapper.find(".setup-notice").text()).toContain("需要重新打开无线麦");
+    expect(wrapper.find(".setup-notice").text()).toContain("需要重新打开 RemoteMic Bridge");
     expect(wrapper.find(".setup-notice").text()).not.toContain("按键和语音还没有安装好");
   });
 
   it("advances from welcome to control source, then to remote and persists the new step", async () => {
     const wrapper = await mountWizard(runtimeWith());
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的无线麦 SayAll");    // 标题位置稳定（2026-10-05 要求）：第①步没有上一步，但保留同高占位，
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");    // 标题位置稳定（2026-10-05 要求）：第①步没有上一步，但保留同高占位，
     // 各步标题固定在同一位置、切换时不抖动。
     expect(wrapper.find(".onboarding-back--placeholder").exists()).toBe(true);
 
@@ -1481,7 +1481,7 @@ describe("Onboarding wizard shell", () => {
 
     await wrapper.find(".onboarding-back").trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的无线麦 SayAll");
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");
     expect(
       onboardingEvents("navigation").some(
         (p) => p.reason === "user_back" && p.step === "control_source" && p.detail === "welcome",
@@ -1801,7 +1801,7 @@ describe("Onboarding wizard shell", () => {
       .find((button) => button.text() === "重试")!
       .trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的无线麦 SayAll");
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");
   });
 });
 
@@ -1838,31 +1838,6 @@ describe("Onboarding log directory entry", () => {
     expect(wrapper.text()).toContain("无法打开日志目录，请稍后重试。");
     const open = onboardingEvents("action").filter((p) => p.reason === "open_log_directory");
     expect(open.map((p) => p.result)).toEqual(["unknown", "failed"]);
-  });
-});
-
-describe("Onboarding troubleshooting QR entry", () => {
-  installWizardHooks();
-
-  it("opens the Douyin / Xiaohongshu QR dialog from the footer and closes it", async () => {
-    mocks.getOnboardingState.mockResolvedValue(activeState("remote"));
-    const wrapper = await mountWizard(runtimeWith());
-
-    const entry = wrapper
-      .findAll("button")
-      .find((button) => button.text() === "配置有问题？扫码关注抖音、小红书，了解教程");
-    expect(entry).toBeTruthy();
-    expect(wrapper.find(".help-qr-dialog").exists()).toBe(false);
-
-    await entry!.trigger("click");
-    expect(wrapper.find(".help-qr-dialog").exists()).toBe(true);
-    expect(wrapper.findAll(".help-qr-card img").map((img) => img.attributes("src"))).toEqual([
-      "/douyin-qr.png",
-      "/xhs-qr.png",
-    ]);
-
-    await wrapper.get(".help-qr-footer button").trigger("click");
-    expect(wrapper.find(".help-qr-dialog").exists()).toBe(false);
   });
 });
 
@@ -2099,7 +2074,7 @@ describe("Onboarding input tool step", () => {
     await flushPromises();
     expect(sideRow(wrapper, "Typeless 已运行")?.attributes("data-state")).toBe("warn");
 
-    // 用户从开始菜单自行打开 Typeless 后切回 SayAll：焦点复查应自动检测，
+    // 用户从开始菜单自行打开 Typeless 后切回 RemoteMic Bridge：焦点复查应自动检测，
     // 不要求先点「重新检测」。
     mocks.getTypelessInstallation.mockResolvedValue({ installed: true, running: true });
     window.dispatchEvent(new Event("focus"));

@@ -84,7 +84,7 @@ vi.mock("../lib/bridge", async (importOriginal) => {
     }),
     resolvePresetTarget: vi.fn(async () => null),
     listPresetApps: vi.fn(async () => [
-      { id: "sayall", name: "无线麦 SayAll", installed: true },
+      { id: "sayall", name: "RemoteMic Bridge", installed: true },
       { id: "wechat", name: "微信", installed: true },
       { id: "netease_music", name: "网易云音乐", installed: true },
       { id: "chrome", name: "Chrome 浏览器", installed: true },
@@ -378,12 +378,12 @@ describe("组合动作页 · 编辑向导", () => {
     expect(body.find("select").exists()).toBe(false);
     const chips = body.findAll(".preset-grid .chip");
     expect(chips.map((chip) => chip.text())).toContain("记事本");
-    const sayallChip = chips.find((chip) => chip.text() === "无线麦 SayAll");
+    const sayallChip = chips.find((chip) => chip.text() === "RemoteMic Bridge");
     expect(sayallChip, "已安装预设应用应出现在 chip 网格").toBeTruthy();
     await sayallChip!.trigger("click");
     await flushPromises();
-    expect(body.find(".chip.selected").text()).toBe("无线麦 SayAll");
-    expect(body.text()).toContain("当前：无线麦 SayAll");
+    expect(body.find(".chip.selected").text()).toBe("RemoteMic Bridge");
+    expect(body.text()).toContain("当前：RemoteMic Bridge");
   });
 
   it("名称为空时不给进入下一步（点按钮与点步骤都拦下，2026-10-15 现场）", async () => {

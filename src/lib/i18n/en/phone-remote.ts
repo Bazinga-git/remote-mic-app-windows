@@ -15,8 +15,8 @@ const phoneRemote = {
   "二维码已过期": "QR code expired",
   "连接失败": "Connection failed",
   "显示二维码": "Show QR Code",
-  "无线麦 SayAll 移动端": "SayAll Mobile",
-  "无线麦 SayAll App": "SayAll App",
+  "RemoteMic Bridge 移动端": "RemoteMic Bridge Mobile",
+  "RemoteMic Bridge App": "RemoteMic Bridge App",
   "下载 iOS 或 Android App": "Download iOS or Android App",
   "开启连接后，iOS App 会自动查找这台 Windows 电脑。":
     "After connections are enabled, the iOS app finds this Windows computer automatically.",
@@ -25,12 +25,12 @@ const phoneRemote = {
   "找不到时，再扫描二维码连接手机 App。":
     "If it is not found, scan the QR code to connect the phone app.",
   "手机 App 连接二维码": "App connection QR code",
-  "用无线麦 SayAll App 连接这台 Windows 电脑": "Connect the SayAll app to this Windows computer",
+  "用 RemoteMic Bridge App 连接这台 Windows 电脑": "Connect the RemoteMic Bridge app to this Windows computer",
   "此二维码仅用于连接这台 Windows 电脑。iOS App 会自动查找；找不到时，再扫描二维码连接手机 App。":
     "This QR code is only for connecting to this Windows computer. The iOS app finds this Windows computer automatically; if it is not found, scan the QR code to connect the phone app.",
   "手机 App 连接二维码短时有效，自动更新。":
     "The app connection QR code expires quickly and refreshes automatically.",
-  "无线麦 SayAll 微信小程序": "SayAll WeChat Mini Program",
+  "RemoteMic Bridge 微信小程序": "RemoteMic Bridge WeChat Mini Program",
   "微信扫码即可连接，手机和这台电脑可使用不同网络。":
     "Scan with WeChat. The phone and this computer can use different networks.",
   "微信扫码后自动连接，无需输入验证码":
@@ -64,8 +64,8 @@ const phoneRemote = {
     "Sign in again on the Membership page to link this computer to your account.",
   "小程序遥控需要 Plus 会员，请先开通 Plus":
     "Mini program remote control requires Plus. Upgrade to Plus first.",
-  "当前版本不支持新的云端会话，请更新无线麦 SayAll 后重试":
-    "This version cannot create the new cloud session. Update SayAll and try again.",
+  "当前版本不支持新的云端会话，请更新 RemoteMic Bridge 后重试":
+    "This version cannot create the new cloud session. Update RemoteMic Bridge and try again.",
   "无法连接云端手机遥控服务，请检查网络后重试":
     "Could not reach the cloud phone-remote service. Check the network and try again.",
   "云端手机遥控返回了无效结果，请稍后重试":
@@ -79,14 +79,14 @@ const phoneRemote = {
     "This connection is no longer valid. Reconnect to continue.",
   "这台电脑已有一台设备在连接，请先在原设备断开":
     "Another device is already connected to this computer. Disconnect it first.",
-  "微信小程序将通过一次性会话控制无线麦，请确认手机上显示的 4 位校验码与下方一致；本次允许不会保存为长期受信任设备":
-    "The WeChat Mini Program will control SayAll through a one-time session. Confirm that the 4-digit code on the phone matches the code below. This approval will not save a long-term trusted device.",
+  "微信小程序将通过一次性会话控制 RemoteMic Bridge，请确认手机上显示的 4 位校验码与下方一致；本次允许不会保存为长期受信任设备":
+    "The WeChat Mini Program will control RemoteMic Bridge through a one-time session. Confirm that the 4-digit code on the phone matches the code below. This approval will not save a long-term trusted device.",
   "校验码：{code}": "Verification code: {code}",
   "{count} 台受信任设备": "{count} trusted devices",
   "清除受信任设备": "Clear Trusted Devices",
   "允许“{device}”连接？": "Allow “{device}” to connect?",
-  "这台手机将连接无线麦 SayAll，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。请确认手机屏幕上的校验码与下方一致。":
-    "This phone will connect to SayAll and send button presses in place of the physical remote. Apps that support voice can also send microphone audio. Confirm that the verification code on the phone matches the code below.",
+  "这台手机将连接 RemoteMic Bridge，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。请确认手机屏幕上的校验码与下方一致。":
+    "This phone will connect to RemoteMic Bridge and send button presses in place of the physical remote. Apps that support voice can also send microphone audio. Confirm that the verification code on the phone matches the code below.",
   "校验码": "Verification code",
   "校验码 {code}": "Verification code {code}",
   "只允许你认识的设备。允许后，下次连接不再弹出确认。":

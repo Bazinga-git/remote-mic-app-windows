@@ -1,7 +1,7 @@
 export default {
   "商务合作": "Business cooperation",
-  "发邮件联系 SayAll 团队，说明你的合作意向。":
-    "Email the SayAll team to share your partnership idea.",
+  "发邮件联系 RemoteMic Bridge 团队，说明你的合作意向。":
+    "Email the RemoteMic Bridge team to share your partnership idea.",
   "复制邮箱": "Copy email",
   "已复制": "Copied",
   "如果邮件应用没有打开": "If your mail app does not open",

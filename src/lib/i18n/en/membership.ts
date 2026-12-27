@@ -40,8 +40,8 @@ export default {
   "为了安全，购买或兑换前需要重新验证邮箱。请先退出登录，再用邮箱登录后重试。":
     "For security, verify your email again before purchasing or redeeming. Sign out, sign in with your email, and try again.",
   "登录后兑换": "Sign in to redeem",
-  "兑换码会发到登录的 SayAll 账号。登录成功后回到这一页，再点一次「兑换」。":
-    "The code is applied to the SayAll account you sign in with. After signing in, return here and select Redeem again.",
+  "兑换码会发到登录的 RemoteMic Bridge 账号。登录成功后回到这一页，再点一次「兑换」。":
+    "The code is applied to the RemoteMic Bridge account you sign in with. After signing in, return here and select Redeem again.",
   "兑换码": "Redemption code",
   "兑换码无效，请检查后重试。":
     "The redemption code is invalid. Check it and try again.",
@@ -100,7 +100,7 @@ export default {
     "Your sign-in state is incomplete. Sign out, sign in again, and then purchase.",
   "操作没有完成，请稍后重试":
     "The action did not complete. Try again later.",
-  "在微信中继续使用无线麦 SayAll App": "Keep using SayAll App in WeChat",
+  "在微信中继续使用 RemoteMic Bridge App": "Keep using RemoteMic Bridge App in WeChat",
   "大版本说明": "About major versions",
   "安全支付 · 完成后自动开通": "Secure payment · activates automatically",
   "完成": "Done",
@@ -152,8 +152,8 @@ export default {
     "The payment code failed to load. Generate a new payment entry.",
   "支持代码：{code}": "Support code: {code}",
   "支持直接粘贴兑换码。": "You can paste your code here.",
-  "无线麦 SayAll": "SayAll",
-  "无线麦 SayAll Plus": "SayAll Plus",
+  "RemoteMic Bridge": "RemoteMic Bridge",
+  "RemoteMic Bridge Plus": "RemoteMic Bridge Plus",
   "暂时无法获取 Plus 方案": "Can't load Plus plans right now",
   "有一笔未完成的支付 · {amount}": "An unfinished payment · {amount}",
   "有效期至 {date}": "Valid until {date}",
@@ -193,8 +193,8 @@ export default {
   "解锁键位方案": "Unlock button profiles",
   "解锁常用语": "Unlock Common Phrases",
   "解锁 iOS App": "Unlock iOS App",
-  "解锁微信小程序 SayAll": "Unlock WeChat Mini Program SayAll",
-  "在 iPhone 上继续使用无线麦 SayAll App": "Keep using SayAll App on iPhone",
+  "解锁微信小程序 RemoteMic Bridge": "Unlock WeChat Mini Program RemoteMic Bridge",
+  "在 iPhone 上继续使用 RemoteMic Bridge App": "Keep using RemoteMic Bridge App on iPhone",
   "一次购买，长期有效，不自动续费": "One-time purchase, long-term access, no auto-renewal",
   "让语音输入更方便更快捷": "Make voice input easier and faster",
   "该兑换码已被使用或已过期。":

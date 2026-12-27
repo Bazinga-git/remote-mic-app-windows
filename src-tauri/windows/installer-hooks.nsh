@@ -28,8 +28,8 @@ LicenseLangString SAYALL_LICENSE 1033 "${SAYALL_LICENSE_EN}"
 ; （例如 D 盘）时，服务放到 "$INSTDIR\service" 跟随应用所在盘。
 ; 自选目录只允许本地固定磁盘：网络盘/移动盘在开机时不可用，
 ; LocalSystem 服务会起不来。
-LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 2052 "无线麦 SayAll 需要安装在电脑的本地硬盘上（例如 C 盘或 D 盘）。$\r$\n网络位置、U 盘和移动硬盘在开机时不可用，语音和按键服务会无法启动。请选择本地硬盘上的文件夹。"
-LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local fixed disk (for example C: or D:).$\r$\nNetwork locations and removable drives are unavailable at startup, so the voice and key service cannot run. Please choose a folder on a local disk."
+LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 2052 "RemoteMic Bridge 需要安装在电脑的本地硬盘上（例如 C 盘或 D 盘）。$\r$\n网络位置、U 盘和移动硬盘在开机时不可用，语音和按键服务会无法启动。请选择本地硬盘上的文件夹。"
+LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install RemoteMic Bridge on a local fixed disk (for example C: or D:).$\r$\nNetwork locations and removable drives are unavailable at startup, so the voice and key service cannot run. Please choose a folder on a local disk."
 
 ; 默认安装目录（与 installer.nsi .onInit 的默认值逐字一致）。结果写入调用方
 ; 指定的变量；展开点在 Section 内，此时 ${PRODUCTNAME} 已定义。
@@ -193,7 +193,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
       ${If} ${Silent}
         SetErrorLevel ${SAYALL_LEGACY_RUNNING_ERROR_LEVEL}
       ${Else}
-        MessageBox MB_ICONINFORMATION|MB_OK "正在运行的无线麦是较早的版本，直接覆盖安装会中断蓝牙链路。$\r$\n请打开无线麦，在「设置」里点「检查更新」完成升级（应用会自己断开蓝牙并重启）。$\r$\n$\r$\nSayAll is running an older build. Please upgrade from Settings → Check for updates inside the app."
+        MessageBox MB_ICONINFORMATION|MB_OK "正在运行的RemoteMic Bridge是较早的版本，直接覆盖安装会中断蓝牙链路。$\r$\n请打开RemoteMic Bridge，在「设置」里点「检查更新」完成升级（应用会自己断开蓝牙并重启）。$\r$\n$\r$\nRemoteMic Bridge is running an older build. Please upgrade from Settings → Check for updates inside the app."
       ${EndIf}
       Abort
     ${EndIf}
@@ -238,7 +238,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
       ${EndIf}
       !if "${_show_message}" == "1"
         ${IfNot} ${Silent}
-          MessageBox MB_ICONSTOP|MB_OK "SayAll 的旧 MCP 配套程序仍被其他程序占用，安装器无法更新它。$\r$\n请关闭仍在使用它的旧客户端后，再点“重试”。$\r$\n$\r$\nThe retired SayAll MCP helper is still in use. Close the program using it, then retry."
+          MessageBox MB_ICONSTOP|MB_OK "SayAll 的旧 MCP 配套程序仍被其他程序占用，安装器无法更新它。$\r$\n请关闭仍在使用它的旧客户端后，再点“重试”。$\r$\n$\r$\nThe retired RemoteMic Bridge MCP helper is still in use. Close the program using it, then retry."
         ${EndIf}
       !endif
       SetErrorLevel 1640
@@ -254,7 +254,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
   ; 落在用户作用域（见 installer.nsi 的 SayAllUserScopeBegin 说明）。
   !insertmacro SayAllUserScopeBegin
   ${IfNot} ${AtLeastBuild} ${SAYALL_MINIMUM_WINDOWS_BUILD}
-    MessageBox MB_ICONSTOP|MB_OK "无线麦 SayAll 需要 Windows 10 1809（内部版本 17763）或更高版本。$\r$\nSayAll requires Windows 10 1809 (build 17763) or later."
+    MessageBox MB_ICONSTOP|MB_OK "RemoteMic Bridge 需要 Windows 10 1809（内部版本 17763）或更高版本。$\r$\nRemoteMic Bridge requires Windows 10 1809 (build 17763) or later."
     SetErrorLevel 1633
     Quit
   ${EndIf}
@@ -267,7 +267,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
     Pop $R9
     ${If} $R9 = -1
       ${IfNot} ${Silent}
-        MessageBox MB_ICONSTOP|MB_OK "已安装较新版本的无线麦 SayAll，不能用此旧版本覆盖。$\r$\nA newer version of SayAll is already installed. This older installer cannot replace it."
+        MessageBox MB_ICONSTOP|MB_OK "已安装较新版本的RemoteMic Bridge，不能用此旧版本覆盖。$\r$\nA newer version of RemoteMic Bridge is already installed. This older installer cannot replace it."
       ${EndIf}
       SetErrorLevel ${SAYALL_DOWNGRADE_ERROR_LEVEL}
       Quit
@@ -951,7 +951,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
 ; perUser 版安装器的文件关联写在 HKCU；切换到 perMachine 后正式关联写在 HKLM。
 ; Explorer 解析双击时 HKCU 优先，旧命令指向已被删除的 `%LOCALAPPDATA%` 旧 exe，
 ; 用户双击 `.sayall` 毫无反应（2026-12-13 现场：HKCU 指向已删除的
-; `%LOCALAPPDATA%\无线麦 SayAll\sayall-windows-app.exe`，盖住 HKLM 的正式关联）。
+; `%LOCALAPPDATA%\RemoteMic Bridge\sayall-windows-app.exe`，盖住 HKLM 的正式关联）。
 ; 只在命令与 perUser 默认安装路径逐字一致时删除；用户自定义关联、指向当前
 ; 安装的关联一律不动。只对 perMachine 构建生效：perUser 安装的 $INSTDIR 本身
 ; 就在 `%LOCALAPPDATA%`，无差别清理会把用户自己的有效关联删掉。
@@ -1041,7 +1041,7 @@ LangString SAYALL_INSTALL_DIR_FIXED_DRIVE_ONLY 1033 "Install SayAll on a local f
   ReadRegStr $R8 HKLM "${SAYALL_VB_CABLE_SERVICE_KEY}" "DisplayName"
   ${If} $R8 == ""
     ${IfNot} ${Silent}
-      MessageBox MB_ICONINFORMATION|MB_YESNO "无线麦需要 VB-CABLE 把遥控器语音传给输入法和语音软件。VB-CABLE 由 VB-Audio 提供，属于 Donationware，安装需要管理员权限，完成后必须重启 Windows。如果现在就安装，这一次重启也会让遥控器按键一并生效，之后不用再为按键重启。$\r$\n$\r$\n是否现在打开 VB-CABLE 官方下载页面？$\r$\n$\r$\nSayAll requires VB-CABLE for speech input. VB-CABLE is provided by VB-Audio (Donationware). Installation requires administrator permission and a Windows restart. If you install it now, that same restart will also make the remote buttons work; no second restart is needed for them. Open the official download page now?" IDYES sayall_vb_cable_open IDNO sayall_vb_cable_done
+      MessageBox MB_ICONINFORMATION|MB_YESNO "RemoteMic Bridge需要 VB-CABLE 把遥控器语音传给输入法和语音软件。VB-CABLE 由 VB-Audio 提供，属于 Donationware，安装需要管理员权限，完成后必须重启 Windows。如果现在就安装，这一次重启也会让遥控器按键一并生效，之后不用再为按键重启。$\r$\n$\r$\n是否现在打开 VB-CABLE 官方下载页面？$\r$\n$\r$\nRemoteMic Bridge requires VB-CABLE for speech input. VB-CABLE is provided by VB-Audio (Donationware). Installation requires administrator permission and a Windows restart. If you install it now, that same restart will also make the remote buttons work; no second restart is needed for them. Open the official download page now?" IDYES sayall_vb_cable_open IDNO sayall_vb_cable_done
 sayall_vb_cable_open:
       ExecShell "open" "${SAYALL_VB_CABLE_DOWNLOAD_URL}"
 sayall_vb_cable_done:

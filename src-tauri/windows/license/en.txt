@@ -3,11 +3,11 @@ Updated: 2026-11-29
 
 Scope
 
-This policy applies to SayAll for macOS and Windows, the SayAll iPhone and Apple Watch apps, the SayAll mini program, and the sayall.app and getsayall.com websites. It explains what information we process, why we process it, how we store and protect it, and how you can manage it.
+This policy applies to RemoteMic Bridge for macOS and Windows, the RemoteMic Bridge iPhone and Apple Watch apps, the RemoteMic Bridge mini program, and the sayall.app and getsayall.com websites. It explains what information we process, why we process it, how we store and protect it, and how you can manage it.
 
 Who we are
 
-The SayAll team operates SayAll. For privacy questions, access, correction, deletion, or complaints, contact support@sayall.app. We will respond after verifying your identity.
+The RemoteMic Bridge team operates RemoteMic Bridge. For privacy questions, access, correction, deletion, or complaints, contact support@sayall.app. We will respond after verifying your identity.
 
 Definitions
 
@@ -45,7 +45,7 @@ To enforce the six-computer device limit for an account, the Mac and Windows cli
 
 Usage statistics
 
-The personal center (Statistics page) shows button presses, voice duration, and longest single session on your device. To understand overall product usage, the SayAll app uploads the day's anonymous usage values and a random report ID to our statistics service after each statistical day ends. The report includes the platform (for example, macOS or Windows) and the running App version. We use them to count reporting installations by platform and by version. The upload does not include your name, email, account, membership information, orders, device identifiers, IP address, voice, text, button content, or app names, and it does not require sign-in or membership.
+The personal center (Statistics page) shows button presses, voice duration, and longest single session on your device. To understand overall product usage, the RemoteMic Bridge app uploads the day's anonymous usage values and a random report ID to our statistics service after each statistical day ends. The report includes the platform (for example, macOS or Windows) and the running App version. We use them to count reporting installations by platform and by version. The upload does not include your name, email, account, membership information, orders, device identifiers, IP address, voice, text, button content, or app names, and it does not require sign-in or membership.
 
 The report ID only deduplicates the same upload and cannot be used to look up a user. We use these values only for aggregate statistics, not for billing, rewards, advertising profiles, or personal profiles. The statistics are enabled by default and have no separate switch in the current version; uninstalling the app stops future uploads, and aggregate values already produced are not rolled back. Cloud service providers still process connection IPs and routine request logs for transmission and security.
 
@@ -121,7 +121,7 @@ We may update this policy, and the update date will appear at the top of the pag
 
 Contact us
 
-Operator: SayAll
+Operator: RemoteMic Bridge
 
 Privacy questions, access, correction, deletion, or complaints: support@sayall.app
 

@@ -152,11 +152,11 @@ const ICON_PATHS: Record<NavIcon, { strokes: string[]; fills?: string[] }> = {
 
 <template>
   <aside class="sidebar">
-    <!-- 品牌区（对齐 Mac PR 803）：44px 应用图标 + SayAll + 版本行。 -->
+    <!-- 品牌区（对齐 Mac PR 803）：44px 应用图标 + RemoteMic Bridge + 版本行。 -->
     <div class="sidebar-brand">
       <img class="brand-logo" :src="appIconPreview" alt="" aria-hidden="true" />
       <div class="brand-text">
-        <span class="brand-name">SayAll</span>
+        <span class="brand-name">RemoteMic Bridge</span>
         <span v-if="appVersion" class="brand-version">{{ appVersion }}</span>
       </div>
     </div>
@@ -245,7 +245,7 @@ const ICON_PATHS: Record<NavIcon, { strokes: string[]; fills?: string[] }> = {
 </template>
 
 <style scoped>
-/* 品牌区：对齐 Mac PR 803（44pt logo、16pt SayAll、12pt 版本行）。 */
+/* 品牌区：对齐 Mac PR 803（44pt logo、16pt RemoteMic Bridge、12pt 版本行）。 */
 .sidebar-brand {
   display: flex;
   align-items: flex-start;

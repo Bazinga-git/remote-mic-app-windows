@@ -35,7 +35,7 @@ describe("onboarding side panel", () => {
     });
     expect(buildSidePanel("complete", context())).toEqual({
       visual: "done",
-      caption: "开始使用无线麦",
+      caption: "开始使用 RemoteMic Bridge",
     });
   });
 

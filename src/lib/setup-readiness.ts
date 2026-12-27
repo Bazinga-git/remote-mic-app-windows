@@ -35,8 +35,8 @@ const DOWNLOAD_LABEL: Record<SetupSurface, string> = {
 export function buildRepairRestartNotice(): SetupNotice {
   return {
     kind: "repair-restart",
-    title: "修复完成，需要重新打开无线麦",
-    body: "请退出无线麦 SayAll 后重新打开，按键和语音就会恢复。",
+    title: "修复完成，需要重新打开 RemoteMic Bridge",
+    body: "请退出 RemoteMic Bridge 后重新打开，按键和语音就会恢复。",
     actionLabel: null,
   };
 }

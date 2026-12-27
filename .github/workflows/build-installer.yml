@@ -1,0 +1,92 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stage bundle resources (sayall-mcp + phone-service placeholder)
+        run: node scripts/stage-bundle-inputs.cjs
+
+      - name: Stage phone voice service payload
+        run: node scripts/stage-phone-service.cjs
+
+      - name: Build unsigned NSIS installer
+        run: pnpm tauri build --bundles nsis
+
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path "target/release/bundle/nsis" -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Installer exe not found under target/release/bundle/nsis" }
+          New-Item -ItemType Directory -Force -Path "installer" | Out-Null
+          $version = (Get-Content -Raw -Encoding UTF8 "src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          $dest = "installer/RemoteMicBridge-$version-x64-setup.exe"
+          Copy-Item -LiteralPath $exe.FullName -Destination $dest -Force
+          Write-Host "Collected: $dest ($((Get-Item $dest).Length) bytes)"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RemoteMicBridge-installer-${{ github.sha }}
+          path: installer/*.exe
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish rolling Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-latest
+          name: "RemoteMic Bridge 最新构建"
+          body: |
+            - 提交：${{ github.sha }}
+            - 分支：${{ github.ref_name }}
+            - 构建时间（UTC）：${{ github.run_started_at }}
+            - 安装包未签名，首次运行如出现 SmartScreen 提示，选择「更多信息 → 仍要运行」。
+          prerelease: true
+          files: installer/*.exe
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

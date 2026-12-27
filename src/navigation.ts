@@ -6,7 +6,6 @@ export type PageId =
   | "buttons"
   | "voiceInput"
   | "apps"
-  | "recommendations"
   | "macros"
   | "connection"
   | "reflections"
@@ -58,8 +57,6 @@ export const publicNavigationItems: NavigationItem[] = [
   ...(COMBINATION_ACTIONS_ENABLED
     ? [{ id: "macros", label: "组合动作", icon: "layers" } as NavigationItem]
     : []),
-  // 2026-10-25 用户指定：推荐放在连接上方（对齐 Mac）。
-  { id: "recommendations", label: "推荐", icon: "sparkles" },
   { id: "connection", label: "连接", icon: "link" },
   // 2026-10-25 用户指定：回眸紧挨设置上方。
   { id: "reflections", label: "回眸", icon: "textbubble" },
@@ -103,15 +100,6 @@ export const navigationItems: NavigationItem[] = mergeNavigationItems(
   publicNavigationItems,
   privateFeaturePages,
 );
-
-/**
- * 更新完成提示是主 WebView 里的模态 `<dialog>`；推荐页的内容是独立子
- * WebView，会盖住弹窗（只留下遮罩，侧栏因此不可点）。弹窗前先切到设置页，
- * 关闭后由调用方恢复；其他页面不受影响。
- */
-export function pageForUpdateCompletedDialog(page: string): string {
-  return page === "recommendations" ? "settings" : page;
-}
 
 const ACTIVE_PAGE_STORAGE_KEY = "sayall.activePage";
 const LIVENESS_STORAGE_KEY = "sayall.livenessHeartbeat";
