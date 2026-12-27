@@ -2116,7 +2116,7 @@ function startVoiceToolLaunchPoll(tool: VoiceToolApp): void {
 }
 
 /**
- * 用户从任务栏/开始菜单自行打开 Vokie / Typeless 后回到 RemoteMic Bridge 时，窗口会重新
+ * 用户从任务栏/开始菜单自行打开 Vokie / Typeless 后回到 RemoteMic 时，窗口会重新
  * 获得焦点；这里顺手复查一次，让「已经打开了」也能自动勾选，而不只依赖
  * 我们替用户点「打开」的那条启动路径。手动「重新检测」仍是最终兜底。
  */

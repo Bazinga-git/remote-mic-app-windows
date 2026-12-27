@@ -665,7 +665,7 @@ impl SettingsStore {
                 return Err(match backup {
                     Some(_) => unreadable_button_mappings_message(backup_name),
                     None => {
-                        "读取现有按键映射失败，已停止保存以免覆盖。请重试或升级无线麦。".to_owned()
+                        "读取现有按键映射失败，已停止保存以免覆盖。请重试或升级RemoteMic。".to_owned()
                     }
                 });
             }

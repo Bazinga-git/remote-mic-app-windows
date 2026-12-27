@@ -694,8 +694,8 @@ onUnmounted(() => {
         <p class="muted">
           {{
             isPresetPlaceholder(selectedRow)
-              ? t("只会清除 RemoteMic Bridge 保存的显式聚焦设置；App 本身不会被修改或卸载。")
-              : t("只会删除 RemoteMic Bridge 保存的这个 App 的设置（输入框学习记录、聚焦快捷键），不会卸载或改动 App 本身。已绑定的按键会保留，但会变成「尚未选择 App」。")
+              ? t("只会清除 RemoteMic 保存的显式聚焦设置；App 本身不会被修改或卸载。")
+              : t("只会删除 RemoteMic 保存的这个 App 的设置（输入框学习记录、聚焦快捷键），不会卸载或改动 App 本身。已绑定的按键会保留，但会变成「尚未选择 App」。")
           }}
         </p>
         <div class="dialog-actions">

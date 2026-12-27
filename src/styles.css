@@ -1,7 +1,7 @@
 /* 品牌字：Oxanium（与 Mac `BrandFont` 同源）。中文按后两级回退到
-   Segoe UI / 微软雅黑，拉丁字（RemoteMic Bridge）使用 Oxanium。字体文件与 OFL 许可见
+   Segoe UI / 微软雅黑，拉丁字（RemoteMic）使用 Oxanium。字体文件与 OFL 许可见
    `public/fonts/`，第三方声明见 THIRD_PARTY_NOTICES.md。
-   可变字重 600–800：品牌标记维持 SemiBold（600），标题里的 RemoteMic Bridge 跟随
+   可变字重 600–800：品牌标记维持 SemiBold（600），标题里的 RemoteMic 跟随
    相邻中文取 Bold（700），不再出现和雅黑粗体不一致的笔画粗细。 */
 @font-face {
   font-family: "Oxanium";
@@ -277,7 +277,7 @@ body {
 }
 
 /* 侧栏宽度按 Mac origin/main 的内容测量口径取当前自然宽度：
-   15×2 边距 + 44 图标 + 8 间距 + max(RemoteMic Bridge 16 / 版本 12) ≈ 128.27 → 129 内容宽，
+   15×2 边距 + 44 图标 + 8 间距 + max(RemoteMic 16 / 版本 12) ≈ 128.27 → 129 内容宽，
    加 1px 右边框为 130。Mac 的 bounds 是 104...136；当前品牌字决定 129，
    不再沿用过宽的固定 136。将来若出现更长的私有页标签，需要同步宽度 IPC。
    其余仍对齐 PR 803：图标 18、文字 13 semibold、行高 40、选中 7px 圆角。 */

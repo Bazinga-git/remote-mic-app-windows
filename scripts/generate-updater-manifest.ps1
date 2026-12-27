@@ -62,7 +62,7 @@ $pubDate = ([DateTimeOffset]::UtcNow).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
 
 $manifest = [ordered]@{
     version = $version
-    notes = "无线麦 SayAll Windows 版 $Tag"
+    notes = "RemoteMic Windows 版 $Tag"
     pub_date = $pubDate
     platforms = [ordered]@{
         "windows-x86_64" = [ordered]@{

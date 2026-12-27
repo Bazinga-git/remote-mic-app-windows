@@ -188,7 +188,7 @@ const showOnboarding = ref(false);
 const onboardingStateResolved = ref(false);
 
 /**
- * 「RemoteMic Bridge已更新」（2026-10-19，对齐 Mac `showUpdateCompletedAlert`）：
+ * 「RemoteMic已更新」（2026-10-19，对齐 Mac `showUpdateCompletedAlert`）：
  * 本次启动前刚完成更新时，版本号由 Rust 取走（取走即清空）并在这里提示一次。
  * 读取失败不打扰用户——更新提示不是功能路径。
  */

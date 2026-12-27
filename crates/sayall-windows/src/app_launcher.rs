@@ -57,7 +57,7 @@ pub const DEFAULT_PRESET_IDS: &[&str] = &[
     "deepseek",
 ];
 
-/// 预设应用表（对齐 Mac 预设 + Windows 常见项）。无线麦自身排首位
+/// 预设应用表（对齐 Mac 预设 + Windows 常见项）。RemoteMic自身排首位
 /// （对齐 Mac `PresetApplication.remoteMic`，恒为已安装）。
 ///
 /// 安装探测（任一命中即视为已安装）：System32 直存或 App Paths 注册表 →
@@ -67,7 +67,7 @@ pub const DEFAULT_PRESET_IDS: &[&str] = &[
 pub const PRESET_APPS: &[PresetApp] = &[
     PresetApp {
         id: "sayall",
-        name: "无线麦 SayAll",
+        name: "RemoteMic",
         exe_names: &["sayall-windows-app.exe"],
         install_paths: &[],
         shortcut_names: &[],
@@ -617,7 +617,7 @@ fn resolved_preset_executable_path(
 
 /// 探测预设应用安装状态（System32 直存 / App Paths 注册表 / `install_paths`
 /// 候选路径 / 开始菜单快捷方式，任一命中）。
-/// 无线麦自身恒为已安装（映射运行时它必然在运行）。
+/// RemoteMic自身恒为已安装（映射运行时它必然在运行）。
 #[cfg(windows)]
 pub fn probe_preset_apps() -> Vec<PresetAppInfo> {
     let started = std::time::Instant::now();
@@ -1021,7 +1021,7 @@ pub fn set_self_show_sync(sync: impl Fn() + Send + Sync + 'static) {
 /// 为什么必须有它：`show_and_force_foreground` 的成功判据是
 /// `GetForegroundWindow()` 读到目标——那证明的是**焦点归属**，不是**用户看得见**。
 /// 若自身主窗口带 `WS_EX_TOPMOST`，它在 Z 序上永远压住非 topmost 的目标窗口，
-/// 于是日志全绿而用户只看到无线麦（2026-11-05 现场：主窗口 exstyle 含 0x8，
+/// 于是日志全绿而用户只看到RemoteMic（2026-11-05 现场：主窗口 exstyle 含 0x8，
 /// 连续 37 次 TV 键全部 `foreground_observed`，目标 WorkBuddy 始终不可见）。
 ///
 /// 产品从未主动置顶主窗口（全仓唯一的 `always_on_top(true)` 是常用语浮层），
@@ -1044,7 +1044,7 @@ pub fn request_self_drop_topmost() -> bool {
 
 /// 打开该目标前，是否要先撤掉自身主窗口的置顶位。
 ///
-/// 只有"打开无线麦自己"（`sayall` 预设）不需要撤——用户按这一下就是要把它
+/// 只有"打开RemoteMic自己"（`sayall` 预设）不需要撤——用户按这一下就是要把它
 /// 叫到最前面。其余目标（预设应用、注册应用、自定义 exe/lnk）一律先让开，
 /// 否则自身主窗口的 `WS_EX_TOPMOST` 会在 Z 序上压住它。
 #[cfg(windows)]
@@ -1067,7 +1067,7 @@ pub fn activate_or_launch(id: &str) -> Result<(), String> {
     // 分支直接 return，根本不经过它。而冷启动时新进程自己抢前台，自身主窗口的
     // `WS_EX_TOPMOST` 一样会在 Z 序上压住它。入口是唯一汇合点。
     //
-    // "打开无线麦自己"（`sayall` 预设）不撤：用户要的就是把自己叫到前面。
+    // "打开RemoteMic自己"（`sayall` 预设）不撤：用户要的就是把自己叫到前面。
     // 撤顶是幂等的，未注册回调（探针）时返回 false，不产生任何副作用。
     if should_drop_self_topmost(id) {
         request_self_drop_topmost();
@@ -1096,7 +1096,7 @@ pub fn activate_or_launch(id: &str) -> Result<(), String> {
             match activation {
                 RunningActivation::Activated(_) => return Ok(()),
                 RunningActivation::ForegroundDenied => {
-                    return Err("Windows 拒绝将无线麦窗口切换到前台".to_owned());
+                    return Err("Windows 拒绝将RemoteMic窗口切换到前台".to_owned());
                 }
                 RunningActivation::NotFound => {}
             }
@@ -2644,7 +2644,7 @@ pub(crate) fn window_visibility(selector: WindowSelector<'_>) -> WindowVisibilit
             pids.extend(fallback);
             // 空 AUMID 不是“匹配所有窗口”的占位符：自定义 `.lnk` 走同目录兜底时
             // 传入的就是空串（2026-11-16 探针实测）。若无条件转成 Some("")，
-            // `enum_visibility_proc` 会把所有空 AUMID 窗口（包括无线麦自己的
+            // `enum_visibility_proc` 会把所有空 AUMID 窗口（包括RemoteMic自己的
             // Tauri Window）当成目标，飞书窗口还没出现时就会误报 foreground passed。
             (pids, non_empty_app_user_model_id(app_user_model_id))
         }
@@ -4600,7 +4600,7 @@ pub(crate) mod tests {
         assert!(!super::win_impl::foreground_matches_window(42, 43));
     }
 
-    /// 「打开无线麦自己」不能撤顶——用户按这一下就是要把它叫到前面；
+    /// 「打开RemoteMic自己」不能撤顶——用户按这一下就是要把它叫到前面；
     /// 其余目标（预设/注册/自定义路径）必须先让开，否则自身置顶位会压住它们。
     #[cfg(windows)]
     #[test]
@@ -4617,7 +4617,7 @@ pub(crate) mod tests {
     ///
     /// 2026-11-05 现场根因：主窗口带 `WS_EX_TOPMOST`（来自外部或历史状态，
     /// 不在 tao 的 `ALWAYS_ON_TOP` flag 里），`GetForegroundWindow()` 读回目标是
-    /// 成功，但 Z 序上主窗口永远压住目标——日志全绿、用户只看到无线麦。
+    /// 成功，但 Z 序上主窗口永远压住目标——日志全绿、用户只看到RemoteMic。
     /// tao 的 `set_window_flags` 只应用 flag 差异，这种情况 diff 为空、整个跳过，
     /// 所以必须读 Win32 样式再清。本测试用一个自建的 `WS_EX_TOPMOST` 窗口验证
     /// 样式真的变了（可观察副作用），不触碰任何用户窗口。
@@ -4965,7 +4965,7 @@ pub(crate) mod tests {
     #[test]
     fn preset_table_includes_requested_apps() {
         let expected = [
-            ("sayall", "无线麦 SayAll"),
+            ("sayall", "RemoteMic"),
             ("wechat", "微信"),
             ("netease_music", "网易云音乐"),
             ("chrome", "Chrome 浏览器"),
@@ -5282,7 +5282,7 @@ pub(crate) mod tests {
     #[cfg(windows)]
     fn empty_family_aumid_is_not_identity_selector() {
         // 自定义 .lnk 的同目录兜底传空 AUMID；空串必须退化为“只按 PID 匹配”，
-        // 不能变成匹配所有空 AUMID 窗口（会误中无线麦自己的 Tauri Window）。
+        // 不能变成匹配所有空 AUMID 窗口（会误中RemoteMic自己的 Tauri Window）。
         assert_eq!(non_empty_app_user_model_id(""), None);
         assert_eq!(
             non_empty_app_user_model_id("Microsoft.WindowsCalculator"),
@@ -5432,8 +5432,8 @@ pub(crate) mod tests {
         let sayall = apps
             .iter()
             .find(|app| app.id == "sayall")
-            .expect("无线麦自身应在预设表首位");
-        assert!(sayall.installed, "无线麦自身恒为已安装");
+            .expect("RemoteMic自身应在预设表首位");
+        assert!(sayall.installed, "RemoteMic自身恒为已安装");
         assert_eq!(apps[0].id, "sayall", "对齐 Mac：自身排首位");
     }
 

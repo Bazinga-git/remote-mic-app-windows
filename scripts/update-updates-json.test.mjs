@@ -11,7 +11,7 @@ const RELEASE_URL =
   "https://github.com/GetSayAll/remote-mic-app-windows/releases/tag/v1.9.19";
 
 const BODY_WITH_ADDITIONS = [
-  "# 无线麦 SayAll Windows 版 v1.9.19",
+  "# RemoteMic Windows 版 v1.9.19",
   "",
   "本次更新：",
   "",

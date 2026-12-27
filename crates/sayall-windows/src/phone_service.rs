@@ -225,7 +225,7 @@ fn default_app_dir() -> Option<PathBuf> {
     let base = std::env::var_os("ProgramW6432")
         .or_else(|| std::env::var_os("ProgramFiles"))
         .map(PathBuf::from)?;
-    Some(base.join("无线麦 SayAll"))
+    Some(base.join("RemoteMic"))
 }
 
 fn windows_root() -> PathBuf {
@@ -507,17 +507,17 @@ mod tests {
 
     #[test]
     fn repair_plan_matches_installer_service_dir_rules() {
-        let default_app = Path::new(r"C:\Program Files\无线麦 SayAll");
+        let default_app = Path::new(r"C:\Program Files\RemoteMic");
         let default_plan =
             build_repair_plan(&default_app.join("sayall-windows-app.exe"), default_app);
         assert_eq!(default_plan.service_dir, None);
         assert_eq!(default_plan.dir_token, "programfiles");
         let args = default_plan.script_arguments();
         assert!(args.contains(
-            "-File \"C:\\Program Files\\无线麦 SayAll\\phone-service\\install-service.ps1\""
+            "-File \"C:\\Program Files\\RemoteMic\\phone-service\\install-service.ps1\""
         ));
         assert!(args.contains(
-            "-RelayServerAllow \"C:\\Program Files\\无线麦 SayAll\\sayall-windows-app.exe\""
+            "-RelayServerAllow \"C:\\Program Files\\RemoteMic\\sayall-windows-app.exe\""
         ));
         assert!(!args.contains("-ServiceDir"));
 
@@ -540,7 +540,7 @@ mod tests {
         std::fs::create_dir_all(app.join("phone-service").join("payload")).unwrap();
         let exe = app.join("sayall-windows-app.exe");
         std::fs::write(&exe, b"x").unwrap();
-        let plan = build_repair_plan(&exe, Path::new(r"C:\Program Files\无线麦 SayAll"));
+        let plan = build_repair_plan(&exe, Path::new(r"C:\Program Files\RemoteMic"));
         assert!(!plan.is_present());
         std::fs::write(app.join("phone-service").join("install-service.ps1"), b"x").unwrap();
         assert!(!plan.is_present());

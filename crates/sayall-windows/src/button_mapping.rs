@@ -562,7 +562,7 @@ impl SendInputInjector {
                     // （2026-10-23 网易云音乐实测 4.2 秒）。按键方案要在下一按前
                     // 命中目标 App，这里再有界等一次；只等前台，不抢焦点。
                     //
-                    // 2026-10-28 真机回归：无线麦自己在前台时，Windows 的前台锁
+                    // 2026-10-28 真机回归：RemoteMic自己在前台时，Windows 的前台锁
                     // 会让新窗口停在后面，单靠等待永远等不到；已运行应用的第二次
                     // activate_or_launch 会走「恢复已有窗口并置前」，与 AppShortcut
                     // 分支同一路径，能把目标真正拿到前台。
@@ -1942,7 +1942,7 @@ fn request_app_switcher_start() -> Result<(), String> {
 /// 应用切换器会话启动前撤掉自身置顶位。
 ///
 /// 按键动作和组合动作是两条独立入口（`ButtonAction::AppSwitcher` /
-/// `EngineMessage::StartAppSwitcher`），必须共用这一层兜底：若无线麦在后台
+/// `EngineMessage::StartAppSwitcher`），必须共用这一层兜底：若RemoteMic在后台
 /// 带 `WS_EX_TOPMOST`，`Focused(false)` 不会再触发，确认到别的应用后它仍会
 /// 压在目标上面（2026-11-19 现场）。`source` 只写日志，区分入口。
 fn drop_stale_topmost_for_app_switcher(source: &'static str) {
@@ -3345,7 +3345,7 @@ fn fire_gesture(
         // 吞键缝隙（2026-09-27 真机，见 Bugs/2026-09-27-fullkey-swallowed-keys.md）：
         // 整键因任一触发列有动作而进 mapped_mask，门控/报告层按整键吞原始键；
         // 当前触发列却是 Disabled 时，不回注则按键凭空消失（真机：Tv 配置长按
-        // 动作后，单击 ~ 打不出字符，退出无线麦才恢复输入）。判据沿用泄漏对冲
+        // 动作后，单击 ~ 打不出字符，退出RemoteMic才恢复输入）。判据沿用泄漏对冲
         // 的标记：native_pending 不含该键 = 原始键未进 OS（门控吞下或报告层
         // 接管），回注一次原生完整按压（tap = DOWN+UP 成对；key_gate 对
         // LLKHF_INJECTED 放行，不会被二次拦截）。泄漏路径（native_pending 含
@@ -3531,7 +3531,7 @@ fn fire_gesture(
         ButtonAction::Shortcut { chord } => {
             let terminal_action = chord.is_lock_workstation();
             // 一次性 Alt+Tab 快捷键也要先撤顶：它不经过 `AppSwitcher` 分支，
-            // 报告里的“按键设为 Alt+Tab”可能正是这条旧绑定。若无线麦在后台
+            // 报告里的“按键设为 Alt+Tab”可能正是这条旧绑定。若RemoteMic在后台
             // 带置顶位，`Focused(false)` 不会触发，必须在注入前兜底。
             if chord.is_alt_tab() {
                 let dropped = crate::app_launcher::request_self_drop_topmost();
@@ -3758,10 +3758,10 @@ fn fire_gesture(
             let io = InjectorAppSwitcherIo(injector.as_ref());
             let was_active = app_switcher.is_active();
             if !was_active {
-                // 会话启动前先撤掉自身置顶：切换器目标可能是无线麦自己，
-                // 而 `Focused(false)` 只在无线麦失焦时触发；若置顶位是在
+                // 会话启动前先撤掉自身置顶：切换器目标可能是RemoteMic自己，
+                // 而 `Focused(false)` 只在RemoteMic失焦时触发；若置顶位是在
                 // 后台被外部工具设置/恢复的，失焦兜底不会再跑，确认到别的
-                // 应用后无线麦仍会压在目标上面（2026-11-19 现场缺口）。
+                // 应用后RemoteMic仍会压在目标上面（2026-11-19 现场缺口）。
                 drop_stale_topmost_for_app_switcher("button");
                 // 会话期间 OK/返回/方向/TV 由门控直接吞下：这些键即使没有
                 // 映射，原生动作也会漏进系统切换器或目标应用。
@@ -4107,8 +4107,8 @@ mod tests {
 
     /// 应用切换器启动前必须撤掉自身置顶位。
     ///
-    /// `Focused(false)` 只在无线麦失焦时触发；如果置顶位是在后台被外部工具
-    /// 设置/恢复的，失焦兜底不会再跑，确认到别的应用后无线麦仍会压住目标
+    /// `Focused(false)` 只在RemoteMic失焦时触发；如果置顶位是在后台被外部工具
+    /// 设置/恢复的，失焦兜底不会再跑，确认到别的应用后RemoteMic仍会压住目标
     /// （2026-11-19 现场缺口）。这里用源码契约锁住引擎侧的启动兜底。
     #[test]
     fn app_switcher_start_drops_stale_topmost_before_opening_switcher() {
@@ -4771,7 +4771,7 @@ mod tests {
     /// 吞键缝隙回归（2026-09-27 真机，见 Bugs/2026-09-27-fullkey-swallowed-keys.md）：
     /// 整键因任一触发列有动作而进 mapped_mask（门控/报告层按整键吞原始键），
     /// 当前触发列却是 Disabled 时，被吞的边沿必须回注原生键——否则按键凭空
-    /// 消失。真机表现：Tv 配置长按动作后，单击 ~ 打不出字符，退出无线麦才
+    /// 消失。真机表现：Tv 配置长按动作后，单击 ~ 打不出字符，退出RemoteMic才
     /// 恢复输入。泄漏路径（原生已进 OS）的 Disabled 触发必须保持跳过。
     #[test]
     fn gate_edge_disabled_trigger_replays_native_key_leak_path_skips() {

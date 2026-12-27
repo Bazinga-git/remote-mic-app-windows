@@ -7,15 +7,15 @@ export default {
   "试一下": "Try It",
   "返回": "Back",
   "继续": "Continue",
-  "开始使用": "Start Using RemoteMic Bridge",
+  "开始使用": "Start Using RemoteMic",
   "重试": "Retry",
 
   // ---- Step 1: welcome / pairing ----
-  "让手边的设备成为随手可用的 RemoteMic Bridge":
-    "Turn the devices at hand into an always-ready RemoteMic Bridge voice remote",
+  "让手边的设备成为随手可用的 RemoteMic":
+    "Turn the devices at hand into an always-ready RemoteMic voice remote",
   "我们会一起选择控制方式，完成设备连接、语音输出设备和真实语音检查，让你第一次使用时就知道每一部分都在正常工作":
     "We will choose a control method together, set up the connection, voice output device, and live voice check, so you know everything works the first time you use it.",
-  "欢迎使用 RemoteMic Bridge": "Welcome to RemoteMic Bridge",
+  "欢迎使用 RemoteMic": "Welcome to RemoteMic",
   "接下来会完成真实的设置和验证，不是走一遍页面教程。每一步都确认可用后才会放行。":
     "The next steps set up and verify the real voice path, not just a page tour. You can continue only after each step is confirmed working.",
   "按住语音键，直接在常用工具里说话输入":
@@ -58,8 +58,8 @@ export default {
 
   // ---- Step 2: remote connection ----
   "连接遥控器": "Connect the remote",
-  "RemoteMic Bridge只支持小米蓝牙语音遥控器 2 和小米蓝牙语音遥控器 2 Pro（RC001 和 RC003）。":
-    "RemoteMic Bridge supports only the Xiaomi Bluetooth Voice Remote 2 and 2 Pro (RC001 and RC003).",
+  "RemoteMic只支持小米蓝牙语音遥控器 2 和小米蓝牙语音遥控器 2 Pro（RC001 和 RC003）。":
+    "RemoteMic supports only the Xiaomi Bluetooth Voice Remote 2 and 2 Pro (RC001 and RC003).",
   "正在扫描…": "Scanning…",
   "扫描已配对设备": "Scan for paired devices",
   "已配对的小米蓝牙语音遥控器": "Paired Xiaomi Bluetooth Voice Remote",
@@ -90,7 +90,7 @@ export default {
     "Reconnecting automatically (attempt {attempt}).",
   "遥控器还没有真正连上": "The remote is not actually connected yet",
   "Windows 里可能只有配对记录，蓝牙链路还没有建立；应用会继续自动重试。请按顺序检查：":
-    "Windows may only have a pairing record for the remote; the Bluetooth link is not established yet. RemoteMic Bridge will keep retrying. Check these in order:",
+    "Windows may only have a pairing record for the remote; the Bluetooth link is not established yet. RemoteMic will keep retrying. Check these in order:",
   "按一下遥控器的普通按键（比如主页键），看上面的「等待控制按键」是否变成「已收到遥控器按键」。":
     "Press a regular button on the remote, such as Home, and see whether “Waiting for a control button” above changes to “Remote button received.”",
   "如果这支遥控器还连着手机或电视，先关掉那些设备的蓝牙；同一支遥控器通常只能同时连接一台设备。":
@@ -103,7 +103,7 @@ export default {
   "遥控器已连接，但没有收到按键": "The remote is connected, but no button was received",
   "遥控器一直没有连上": "The remote still won't connect",
   "应用已经自动重试超过约 60 秒，仍没有建立连接。请重置遥控器后重新配对；如果这支遥控器还连着电视或手机，先断开那边的连接。":
-    "RemoteMic Bridge has kept retrying for more than about 60 seconds, but the connection still is not established. Reset the remote and pair it again. If the remote is still connected to a TV or phone, disconnect it there first.",
+    "RemoteMic has kept retrying for more than about 60 seconds, but the connection still is not established. Reset the remote and pair it again. If the remote is still connected to a TV or phone, disconnect it there first.",
   "这通常表示遥控器还没有完成初始化，或仍停在上一次的配对状态。请重置遥控器，再从 Windows 重新配对并连接。":
     "This usually means the remote has not finished initializing or is still in its previous pairing state. Reset the remote, then pair and connect it again in Windows.",
   "按键可能没有到达 Windows。请重置遥控器后重新配对；如果这支遥控器还连着电视或手机，先断开那边的连接。":
@@ -136,7 +136,7 @@ export default {
 
   // ---- Step 4: full-key support (optional; 2026-12-05: three keys default on) ----
   "返回、音量+、音量− 已经默认可用。开启后，其他按键在个别软件里不生效时，会改用增强方式接管。":
-    "Back, Volume+, and Volume− already work by default. Turn this on if other buttons do not work in certain apps; RemoteMic Bridge will use the enhanced capture path for them.",
+    "Back, Volume+, and Volume− already work by default. Turn this on if other buttons do not work in certain apps; RemoteMic will use the enhanced capture path for them.",
   "已开启。其他按键会优先使用增强方式接管。":
     "On. Other buttons will prefer the enhanced capture path.",
   "不开启也可以继续，不影响返回、音量+、音量− 和语音。":
@@ -144,12 +144,12 @@ export default {
   "开启时 Windows 会弹出授权窗口，请选择“是”。":
     "When you turn it on, Windows asks for authorization. Select Yes.",
   "只读取这支遥控器的按键，不收集其他内容。":
-    "RemoteMic Bridge reads only this remote's buttons and collects nothing else.",
+    "RemoteMic reads only this remote's buttons and collects nothing else.",
 
   // ---- Step 3: audio device ----
   "选择语音设备": "Choose an audio device",
-  "RemoteMic Bridge把遥控器的声音送到播放端（CABLE Input）；语音工具再从录音端（CABLE Output）读取声音。":
-    "RemoteMic Bridge sends the remote's audio to CABLE Input; your voice app reads it from CABLE Output.",
+  "RemoteMic把遥控器的声音送到播放端（CABLE Input）；语音工具再从录音端（CABLE Output）读取声音。":
+    "RemoteMic sends the remote's audio to CABLE Input; your voice app reads it from CABLE Output.",
   "这台电脑还没有 VB-CABLE 语音设备": "This PC does not have a VB-CABLE audio device yet",
   "先安装，再继续：": "Install it to continue:",
   "下载压缩包并完整解压，右键安装程序选择「以管理员身份运行」。":
@@ -191,8 +191,8 @@ export default {
 
   // ---- Step 5: voice app ----
   "选择你要用的输入工具": "Choose your voice app",
-  "RemoteMic Bridge会替你按它的语音键；选好后，下面显示这个工具还需要怎么设置。":
-    "RemoteMic Bridge presses the voice button for you. Once you choose an app, the steps below show what else it needs.",
+  "RemoteMic会替你按它的语音键；选好后，下面显示这个工具还需要怎么设置。":
+    "RemoteMic presses the voice button for you. Once you choose an app, the steps below show what else it needs.",
   "检测到 Vokie 正在运行": "Vokie is running",
   "检测到 Typeless 正在运行": "Typeless is running",
   "Vokie 和 Typeless 正在运行，都会抢右 Alt；请先退出它们，再继续。":
@@ -203,13 +203,13 @@ export default {
   "按住遥控器语音键 = 左 Ctrl + 左 Win": "Remote voice button = Left Ctrl + Left Win",
   "按住遥控器语音键 = {hotkey}": "Remote voice button = {hotkey}",
   "按一下遥控器语音键 = 两次右 Alt 点按": "Tap the remote's voice button = two Right Alt taps",
-  "Typeless 是按一下开始、再按一下结束；RemoteMic Bridge会替你按两次右 Alt。":
-    "Typeless starts on one tap and stops on the next. RemoteMic Bridge sends two Right Alt taps for you.",
+  "Typeless 是按一下开始、再按一下结束；RemoteMic会替你按两次右 Alt。":
+    "Typeless starts on one tap and stops on the next. RemoteMic sends two Right Alt taps for you.",
   "检测到 Vokie 正在运行：Vokie 的优先级最高，它会抢先响应右 Alt，Typeless 收不到语音键。请先退出 Vokie。":
     "Vokie is running. Vokie has the highest priority and captures Right Alt first, so Typeless cannot receive the voice button. Quit Vokie first.",
   "Typeless 正在运行，这一项可以继续了。": "Typeless is running. You can continue.",
   "Typeless 已安装但没有运行：打开它，启动后会自动检测。":
-    "Typeless is installed but not running. Open it; RemoteMic Bridge will detect it automatically.",
+    "Typeless is installed but not running. Open it; RemoteMic will detect it automatically.",
   "已打开 Typeless；正在等待它启动…": "Opened Typeless. Waiting for it to start…",
   "还没检测到 Typeless 在运行；如果它已经打开，点「重新检测」。":
     "Typeless is not running yet. If you have already opened it, select Check Again.",
@@ -231,7 +231,7 @@ export default {
     "Each time you turn it on, Windows asks for authorization. Select Yes.",
   "Vokie 正在运行，这一项可以继续了。": "Vokie is running. You can continue.",
   "Vokie 已安装但没有运行：打开它，启动后会自动检测。":
-    "Vokie is installed but not running. Open it; RemoteMic Bridge will detect it automatically.",
+    "Vokie is installed but not running. Open it; RemoteMic will detect it automatically.",
   "正在启动…": "Opening…",
   "打开 Vokie": "Open Vokie",
   "没有检测到 Vokie。先安装，再回来「重新检测」。":
@@ -334,8 +334,8 @@ export default {
     "The voice path worked, but your voice app did not enter text. Check that its microphone is set to CABLE Output, its voice trigger key matches this setup, and the app is running.",
   "检测到键盘输入。这一步请只用遥控器语音键，不要用键盘打字。":
     "Keyboard input was detected. Use only the remote's voice button for this step; do not type on the keyboard.",
-  "语音功能还没有准备好，这次很可能没能把遥控器的按键送到输入工具。请重新运行 RemoteMic Bridge 安装包，装好后回来再试一次。":
-    "Voice input is not ready, so the remote's button press most likely never reached your voice tool this time. Run the RemoteMic Bridge installer again, then come back and try once more.",
+  "语音功能还没有准备好，这次很可能没能把遥控器的按键送到输入工具。请重新运行 RemoteMic 安装包，装好后回来再试一次。":
+    "Voice input is not ready, so the remote's button press most likely never reached your voice tool this time. Run the RemoteMic installer again, then come back and try once more.",
   "输入框没有聚焦。先点一下输入框，再按住遥控器语音键。":
     "The input field was not focused. Select the field, then press and hold the remote's voice button.",
   "测试过程中输入框失去了焦点。点回输入框，再试一次。":
@@ -345,7 +345,7 @@ export default {
   "“支持更多输入工具”还在准备中（刚开启时通常几秒）。等几秒后点“重新测试”再试一次。":
     "“More Input Tools” is still starting; this usually takes a few seconds right after you turn it on. Wait a few seconds, then select Test Again.",
   "“支持更多输入工具”还没有生效，正在自动重试；如果一直不恢复，请把开关关掉再打开，然后重新测试。":
-    "“More Input Tools” is not active yet, and RemoteMic Bridge is retrying automatically. If it does not recover, turn the switch off and on again, then test again.",
+    "“More Input Tools” is not active yet, and RemoteMic is retrying automatically. If it does not recover, turn the switch off and on again, then test again.",
   "这次测试没有通过，再试一次。": "This test did not pass. Try again.",
 
   // ---- Step 7: control buttons ----
@@ -367,7 +367,7 @@ export default {
   "开始使用前，再确认一次关键条件都还在。":
     "One last check that the key requirements are still in place.",
   "有设置不再可用，修好后再点「开始使用」":
-    "A setting is no longer available. Fix it, then select Start Using RemoteMic Bridge.",
+    "A setting is no longer available. Fix it, then select Start Using RemoteMic.",
   "需要先处理：{label}。": "Fix this first: {label}.",
   "去修复": "Fix It",
   "完成后随时可以在「设置」里重新运行设置向导。":
@@ -377,7 +377,7 @@ export default {
   "输入工具已就绪": "Voice app ready",
   "按住说话验证已通过": "Press-and-hold voice test passed",
   "语音键验证已通过": "Voice button verified",
-  "开始使用 RemoteMic Bridge": "Start using RemoteMic Bridge",
+  "开始使用 RemoteMic": "Start using RemoteMic",
   "有设置不再可用，回到对应步骤修复后再完成。":
     "A setting is no longer available. Return to the affected step, fix it, then finish.",
 
@@ -387,12 +387,12 @@ export default {
   "配置有问题？": "Trouble with setup?",
   "扫码关注抖音或小红书，查看设置教程。":
     "Scan to follow Douyin or Xiaohongshu and view setup tutorials.",
-  "抖音 · RemoteMic Bridge.App": "Douyin · RemoteMic Bridge",
-  "小红书 · RemoteMic Bridge App": "Xiaohongshu · RemoteMic Bridge",
+  "抖音 · RemoteMic.App": "Douyin · RemoteMic",
+  "小红书 · RemoteMic App": "Xiaohongshu · RemoteMic",
   "用抖音扫一扫": "Scan with Douyin",
   "用小红书扫一扫": "Scan with Xiaohongshu",
-  "抖音「RemoteMic Bridge.App」二维码": "QR code for the RemoteMic Bridge Douyin account",
-  "小红书「RemoteMic Bridge App」二维码": "QR code for the RemoteMic Bridge Xiaohongshu account",
+  "抖音「RemoteMic.App」二维码": "QR code for the RemoteMic Douyin account",
+  "小红书「RemoteMic App」二维码": "QR code for the RemoteMic Xiaohongshu account",
 
   // ---- Side panel ----
   "无线说话，也能随手控制": "Speak wirelessly. Control instantly.",
@@ -442,13 +442,13 @@ export default {
   "已取消管理员确认，按键和语音还没有修好。可以再点一次「修复」。":
     "Administrator confirmation was cancelled, so buttons and voice are still not set up. Select Repair again.",
   "修复完成，按键和语音已恢复。": "Repair finished. Buttons and voice are ready again.",
-  "修复完成，请退出并重新打开 RemoteMic Bridge 后使用按键和语音。":
-    "Repair finished. Quit and reopen RemoteMic Bridge to use the buttons and voice.",
-  "修复完成，需要重新打开 RemoteMic Bridge": "Repair finished. Reopen RemoteMic Bridge",
-  "请退出 RemoteMic Bridge 后重新打开，按键和语音就会恢复。":
-    "Quit RemoteMic Bridge and open it again; the buttons and voice will work.",
+  "修复完成，请退出并重新打开 RemoteMic 后使用按键和语音。":
+    "Repair finished. Quit and reopen RemoteMic to use the buttons and voice.",
+  "修复完成，需要重新打开 RemoteMic": "Repair finished. Reopen RemoteMic",
+  "请退出 RemoteMic 后重新打开，按键和语音就会恢复。":
+    "Quit RemoteMic and open it again; the buttons and voice will work.",
   "修复没有完成，请重新运行安装包修复，或稍后再点「修复」重试。":
-    "Repair did not finish. Run the RemoteMic Bridge installer again, or select Repair later to retry.",
+    "Repair did not finish. Run the RemoteMic installer again, or select Repair later to retry.",
 
   // ---- 首次安装/升级的联合准备提示（2026-12-10）----
   "先把语音和按键一起准备好": "Get voice and buttons ready together",
@@ -494,7 +494,7 @@ export default {
     "No paired Xiaomi Bluetooth Voice Remote 2 Pro was found. Confirm the model or go back to change the control device.",
   // ---- 2026-12-24 语音两页改版（对齐「语音输入」设置页 + Mac 文案） ----
   "你准备在哪个工具里说话？": "Which app do you use for voice typing?",
-  "选择常用工具，RemoteMic Bridge 会适配语音键；之后仍可在设置中修改。":
+  "选择常用工具，RemoteMic 会适配语音键；之后仍可在设置中修改。":
     "Choose the app you normally use for voice typing. You can change it later in Settings.",
   "如需使用其他语音输入工具，请选择「语音输入工具」。":
     "To use another voice input tool, choose “Voice Input Tool”.",

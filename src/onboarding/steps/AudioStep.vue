@@ -57,7 +57,7 @@ const fixTitle = computed(() => {
     <p class="onboarding-lede">
       {{
         props.ledeOverride ??
-        t("RemoteMic Bridge把遥控器的声音送到播放端（CABLE Input）；语音工具再从录音端（CABLE Output）读取声音。")
+        t("RemoteMic把遥控器的声音送到播放端（CABLE Input）；语音工具再从录音端（CABLE Output）读取声音。")
       }}
     </p>
 

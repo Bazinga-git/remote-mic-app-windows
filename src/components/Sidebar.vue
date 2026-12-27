@@ -152,11 +152,11 @@ const ICON_PATHS: Record<NavIcon, { strokes: string[]; fills?: string[] }> = {
 
 <template>
   <aside class="sidebar">
-    <!-- 品牌区（对齐 Mac PR 803）：44px 应用图标 + RemoteMic Bridge + 版本行。 -->
+    <!-- 品牌区（对齐 Mac PR 803）：44px 应用图标 + RemoteMic + 版本行。 -->
     <div class="sidebar-brand">
       <img class="brand-logo" :src="appIconPreview" alt="" aria-hidden="true" />
       <div class="brand-text">
-        <span class="brand-name">RemoteMic Bridge</span>
+        <span class="brand-name">RemoteMic</span>
         <span v-if="appVersion" class="brand-version">{{ appVersion }}</span>
       </div>
     </div>
@@ -245,19 +245,19 @@ const ICON_PATHS: Record<NavIcon, { strokes: string[]; fills?: string[] }> = {
 </template>
 
 <style scoped>
-/* 品牌区：对齐 Mac PR 803（44pt logo、16pt RemoteMic Bridge、12pt 版本行）。 */
+/* 品牌区：对齐 Mac PR 803（44pt logo、16pt RemoteMic、12pt 版本行）。 */
 .sidebar-brand {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 5px;
   height: 75px;
-  padding: 11px 15px 10px;
+  padding: 11px 9px 10px;
   box-sizing: border-box;
 }
 
 .brand-logo {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
   object-fit: cover;
 }
@@ -266,14 +266,15 @@ const ICON_PATHS: Record<NavIcon, { strokes: string[]; fills?: string[] }> = {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding-top: 6px;
+  padding-top: 7px;
 }
 
 .brand-name {
   font-family: var(--font-brand);
-  font-size: 16px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .brand-version {

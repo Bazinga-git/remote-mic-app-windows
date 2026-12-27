@@ -93,9 +93,9 @@ describe("映射格方向箭头视觉重量", () => {
   });
 });
 
-// 2026-11-06 Andy：侧栏左上角 RemoteMic Bridge 与设置页左上角「RemoteMic Bridge」要和 Mac
+// 2026-11-06 Andy：侧栏左上角 RemoteMic 与设置页左上角「RemoteMic」要和 Mac
 // 用同一套品牌字（Oxanium 16 / 18）。字体文件缺失或选择器回退时这里会红。
-// 2026-12-12：换成 600–800 可变字重；标题里的 RemoteMic Bridge 用真 Bold 对齐相邻中文粗体。
+// 2026-12-12：换成 600–800 可变字重；标题里的 RemoteMic 用真 Bold 对齐相邻中文粗体。
 describe("品牌字体（Oxanium）", () => {
   it("@font-face 指向随包字体，并暴露品牌字体变量", () => {
     expect(css).toMatch(/@font-face\s*\{[^}]*font-family:\s*"Oxanium"/);
@@ -104,7 +104,7 @@ describe("品牌字体（Oxanium）", () => {
     expect(css).toMatch(/--font-brand:\s*"Oxanium"/);
   });
 
-  it("侧栏 RemoteMic Bridge 与设置页应用名使用品牌字体", () => {
+  it("侧栏 RemoteMic 与设置页应用名使用品牌字体", () => {
     const sidebar = readFileSync(join(srcDir, "components", "Sidebar.vue"), "utf8");
     const settings = readFileSync(join(srcDir, "pages", "SettingsPage.vue"), "utf8");
     expect(sidebar).toMatch(/\.brand-name\s*\{[^}]*font-family:\s*var\(--font-brand\)/);
@@ -172,12 +172,12 @@ describe("自定义标题栏与 Mac 侧栏尺寸", () => {
     expect(css).not.toMatch(/\.page-header\s*\{[^}]*padding-left/);
   });
 
-  it("品牌区与 Mac 一致：75 高、44 logo、16 字标、12 版本、15 边距", () => {
+  it("品牌区适配 RemoteMic 单行展示：75 高、34 logo、12.5 字标、9 边距", () => {
     const sidebar = readFileSync(join(srcDir, "components", "Sidebar.vue"), "utf8");
     expect(sidebar).toMatch(/\.sidebar-brand\s*\{[^}]*height:\s*75px/);
-    expect(sidebar).toMatch(/\.sidebar-brand\s*\{[^}]*padding:\s*11px 15px 10px/);
-    expect(sidebar).toMatch(/\.brand-logo\s*\{[^}]*width:\s*44px/);
-    expect(sidebar).toMatch(/\.brand-name\s*\{[^}]*font-size:\s*16px/);
+    expect(sidebar).toMatch(/\.sidebar-brand\s*\{[^}]*padding:\s*11px 9px 10px/);
+    expect(sidebar).toMatch(/\.brand-logo\s*\{[^}]*width:\s*34px/);
+    expect(sidebar).toMatch(/\.brand-name\s*\{[^}]*font-size:\s*12\.5px/);
     expect(sidebar).toMatch(/\.brand-version\s*\{[^}]*font-size:\s*12px/);
     expect(sidebar).toMatch(/\.brand-version\s*\{[^}]*font-variant-numeric:\s*tabular-nums/);
   });

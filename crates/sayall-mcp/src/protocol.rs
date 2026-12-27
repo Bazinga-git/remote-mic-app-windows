@@ -115,7 +115,7 @@ fn tools() -> Value {
     json!([
         {
             "name": TOOL_LIST_APPLICATIONS,
-            "title": "List 无线麦 transcript applications (retired)",
+            "title": "List RemoteMic transcript applications (retired)",
             "description": "此工具已下线，调用会返回删除提示。This tool is retired and returns removal instructions.",
             "inputSchema": {"type": "object", "additionalProperties": false},
             "outputSchema": {
@@ -145,7 +145,7 @@ fn tools() -> Value {
         },
         {
             "name": TOOL_QUERY_TRANSCRIPTS,
-            "title": "Query 无线麦 transcripts (retired)",
+            "title": "Query RemoteMic transcripts (retired)",
             "description": "此工具已下线，调用会返回删除提示。This tool is retired and returns removal instructions.",
             "inputSchema": {
                 "type": "object",

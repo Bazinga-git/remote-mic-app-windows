@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use sayall_core::AppIconIdentifier;
 
 /// 主程序产品名（安装器创建快捷方式用的同一名字）。
-const PRODUCT_NAME: &str = "无线麦 SayAll";
+const PRODUCT_NAME: &str = "RemoteMic";
 
 /// 嵌入的多尺寸 .ico：`standard`（水彩鸭）由 `scripts/generate-standard-icon.py`
 /// 派生；`faceted-duck`（几何鸭，2026-10-04 起同时是 exe / 安装包 / 卸载器的图标，

@@ -22,7 +22,7 @@
 //! 地址来源：`--mac` 参数 > 注册表自动发现（VID_2717&PID_32b8）。地址只以
 //! 掩码形式打印，避免把真实蓝牙地址写进日志。
 //!
-//! 运行前请关闭无线麦应用，保证探针独占 GATT 会话（见 2026-09-05 调查的
+//! 运行前请关闭RemoteMic应用，保证探针独占 GATT 会话（见 2026-09-05 调查的
 //! "第二会话枚举为空"缓存干扰）。
 
 use std::future::IntoFuture;
@@ -647,7 +647,7 @@ fn main() {
 
     let services = get_services(&log, &device);
     if services.is_empty() {
-        log.line("结论: 服务枚举为空 —— 先确认无线麦应用已退出");
+        log.line("结论: 服务枚举为空 —— 先确认RemoteMic应用已退出");
         return;
     }
 

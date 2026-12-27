@@ -324,7 +324,7 @@ watch(
   <section class="onboarding-step">
     <h1>{{ t("连接遥控器") }}</h1>
     <p class="onboarding-lede">
-      {{ t("RemoteMic Bridge只支持小米蓝牙语音遥控器 2 和小米蓝牙语音遥控器 2 Pro（RC001 和 RC003）。") }}
+      {{ t("RemoteMic只支持小米蓝牙语音遥控器 2 和小米蓝牙语音遥控器 2 Pro（RC001 和 RC003）。") }}
     </p>
 
     <!-- 首次配对步骤放在扫描按钮上方（2026-12-25 现场）；扫描按钮与下方设备/状态区留出间距。 -->

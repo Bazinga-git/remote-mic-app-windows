@@ -264,7 +264,7 @@ async function onOpenGitHubRepository(): Promise<void> {
         </span>
         <div class="diagnostics-row-text">
           <strong>{{ t("问题反馈") }}</strong>
-          <p class="muted">{{ t("反馈 RemoteMic Bridge 的问题，或提出改进建议。") }}</p>
+          <p class="muted">{{ t("反馈 RemoteMic 的问题，或提出改进建议。") }}</p>
         </div>
         <div class="button-row">
           <button

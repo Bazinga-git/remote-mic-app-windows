@@ -364,7 +364,7 @@ pub fn foreground_application_identity() -> Option<(String, String, Option<Strin
 /// 录音 manifest 的应用身份。
 ///
 /// 前台是本应用时也要给出身份，不能返回 `None`：首次设置向导的语音测试与
-/// 设置页试音都发生在无线麦自己的窗口里，缺身份会让 manifest 没有应用名，
+/// 设置页试音都发生在RemoteMic自己的窗口里，缺身份会让 manifest 没有应用名，
 /// 回眸只能显示「未知应用」（2026-11-06 用户报告）。个人中心统计已按
 /// 2026-10-25 的产品规则把「前台是本应用」显示为 `SayAll`，这里保持一致。
 fn application_identity_for_pid(pid: u32) -> Option<(String, String)> {
@@ -1581,7 +1581,7 @@ mod tests {
 
     #[test]
     fn self_foreground_recordings_are_labelled_sayall() {
-        // 首次设置向导的语音测试前台是无线麦自己；必须显示 SayAll，
+        // 首次设置向导的语音测试前台是RemoteMic自己；必须显示 SayAll，
         // 而不是因为缺身份落到「未知应用」（2026-11-06 用户报告）。
         assert_eq!(
             application_identity_for_pid(std::process::id()),

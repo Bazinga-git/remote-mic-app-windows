@@ -372,7 +372,7 @@ fn insure_broker_alt_released(usage: u16, epoch: u64, source: &'static str) {
     ));
 }
 
-/// 语音快捷键含 Alt 时，按下期间会让前台 Chromium/WebView2（无线麦自身测试框）
+/// 语音快捷键含 Alt 时，按下期间会让前台 Chromium/WebView2（RemoteMic自身测试框）
 /// 进入 Alt 菜单模式：释放后 Ctrl+V / Ctrl+A / Shift+Insert 等编辑加速键会被
 /// 吞掉，直到点击页面或再按一次 Alt（2026-12-22 现场：Vokie 在测试框不上屏、
 /// Qoder 正常）。释放后若前台仍是本应用，轻点一次**不在快捷键中的另一侧 Alt**
@@ -4363,7 +4363,7 @@ fn handle_control(
                             held_virtual_hid,
                             active_voice_samples,
                             Some(session_id),
-                            "语音支持未能按下语音键。请重新运行无线麦 SayAll 安装包修复后再试。"
+                            "语音支持未能按下语音键。请重新运行RemoteMic 安装包修复后再试。"
                                 .to_owned(),
                             "voice_key_press_failed",
                             usage,

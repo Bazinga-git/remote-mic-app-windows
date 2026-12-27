@@ -17,7 +17,7 @@ describe("sidebar", () => {
     });
 
     expect(wrapper.find(".sidebar-footer").exists()).toBe(false);
-    expect(wrapper.get(".sidebar-brand").text()).toContain("RemoteMic Bridge");
+    expect(wrapper.get(".sidebar-brand").text()).toContain("RemoteMic");
     expect(wrapper.get(".brand-version").text()).toBe("0.5.0");
     expect(wrapper.get(".sidebar-brand img").attributes("src")).toBe(
       "/app-icon-faceted-duck.webp",

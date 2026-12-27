@@ -42,7 +42,7 @@ impl fmt::Display for UnsupportedWindowsVersion {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             formatter,
-            "当前 Windows 版本 {} 不受支持；无线麦 SayAll 需要 Windows 10 1809（{}）或更高版本",
+            "当前 Windows 版本 {} 不受支持；RemoteMic 需要 Windows 10 1809（{}）或更高版本",
             self.current, self.minimum
         )
     }
@@ -92,7 +92,7 @@ pub fn show_unsupported_windows_message(error: UnsupportedWindowsVersion) {
         let _ = MessageBoxW(
             None,
             PCWSTR(message.as_ptr()),
-            w!("无线麦 SayAll"),
+            w!("RemoteMic"),
             MB_OK | MB_ICONERROR,
         );
     }

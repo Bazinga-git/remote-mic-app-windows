@@ -71,7 +71,7 @@ const failureText = computed(() => {
     case "plus_required":
       return t("小程序遥控需要 Plus 会员，请先开通 Plus");
     case "upgrade_required":
-      return t("当前版本不支持新的云端会话，请更新 RemoteMic Bridge 后重试");
+      return t("当前版本不支持新的云端会话，请更新 RemoteMic 后重试");
     case "rate_limited": {
       const seconds = props.retryAfterSeconds ?? 0;
       return seconds > 0
@@ -104,7 +104,7 @@ const failureText = computed(() => {
       aria-labelledby="mini-program-title"
     >
       <header class="mini-program-header">
-        <h2 id="mini-program-title">{{ t("RemoteMic Bridge 微信小程序") }}</h2>
+        <h2 id="mini-program-title">{{ t("RemoteMic 微信小程序") }}</h2>
         <p class="muted">
           {{ t("微信扫码后自动连接，无需输入验证码") }}
         </p>

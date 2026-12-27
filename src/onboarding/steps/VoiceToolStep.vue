@@ -113,7 +113,7 @@ const typelessTips = computed(() => {
   <section class="onboarding-step">
     <h1>{{ t("你准备在哪个工具里说话？") }}</h1>
     <p class="onboarding-lede">
-      {{ t("选择常用工具，RemoteMic Bridge 会适配语音键；之后仍可在设置中修改。") }}
+      {{ t("选择常用工具，RemoteMic 会适配语音键；之后仍可在设置中修改。") }}
     </p>
 
     <article class="voice-guide-panel onboarding-voice-panel">

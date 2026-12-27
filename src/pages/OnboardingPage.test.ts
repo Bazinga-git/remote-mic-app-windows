@@ -706,7 +706,7 @@ describe("Onboarding wizard shell", () => {
     expect(wrapper.find(".setup-notice").text()).toContain("按键和语音还没有安装好");
   });
 
-  it("修复成功但需重开应用：提示重新打开 RemoteMic Bridge", async () => {
+  it("修复成功但需重开应用：提示重新打开 RemoteMic", async () => {
     mocks.getOnboardingState.mockResolvedValue(activeState("remote"));
     mocks.getSetupRequirements.mockResolvedValue({
       rebootRequired: true,
@@ -725,13 +725,13 @@ describe("Onboarding wizard shell", () => {
     await flushPromises();
     await wrapper.find(".setup-notice-action").trigger("click");
     await flushPromises();
-    expect(wrapper.find(".setup-notice").text()).toContain("需要重新打开 RemoteMic Bridge");
+    expect(wrapper.find(".setup-notice").text()).toContain("需要重新打开 RemoteMic");
     expect(wrapper.find(".setup-notice").text()).not.toContain("按键和语音还没有安装好");
   });
 
   it("advances from welcome to control source, then to remote and persists the new step", async () => {
     const wrapper = await mountWizard(runtimeWith());
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");    // 标题位置稳定（2026-10-05 要求）：第①步没有上一步，但保留同高占位，
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic");    // 标题位置稳定（2026-10-05 要求）：第①步没有上一步，但保留同高占位，
     // 各步标题固定在同一位置、切换时不抖动。
     expect(wrapper.find(".onboarding-back--placeholder").exists()).toBe(true);
 
@@ -1481,7 +1481,7 @@ describe("Onboarding wizard shell", () => {
 
     await wrapper.find(".onboarding-back").trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic");
     expect(
       onboardingEvents("navigation").some(
         (p) => p.reason === "user_back" && p.step === "control_source" && p.detail === "welcome",
@@ -1801,7 +1801,7 @@ describe("Onboarding wizard shell", () => {
       .find((button) => button.text() === "重试")!
       .trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic Bridge");
+    expect(wrapper.text()).toContain("让手边的设备成为随手可用的 RemoteMic");
   });
 });
 
@@ -2074,7 +2074,7 @@ describe("Onboarding input tool step", () => {
     await flushPromises();
     expect(sideRow(wrapper, "Typeless 已运行")?.attributes("data-state")).toBe("warn");
 
-    // 用户从开始菜单自行打开 Typeless 后切回 RemoteMic Bridge：焦点复查应自动检测，
+    // 用户从开始菜单自行打开 Typeless 后切回 RemoteMic：焦点复查应自动检测，
     // 不要求先点「重新检测」。
     mocks.getTypelessInstallation.mockResolvedValue({ installed: true, running: true });
     window.dispatchEvent(new Event("focus"));

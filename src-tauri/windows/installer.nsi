@@ -2,7 +2,7 @@
 ; https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.12.4/crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi
 ; License: MIT OR Apache-2.0 (Tauri).
 ;
-; Local change (RemoteMic Bridge): the license page body is selected by installer language
+; Local change (RemoteMic): the license page body is selected by installer language
 ; through SAYALL_LICENSE, defined in installer-hooks.nsh. Keep the rest in sync
 ; with the CLI version pinned in pnpm-lock.yaml when upgrading Tauri.
 Unicode true
@@ -200,7 +200,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !insertmacro MUI_PAGE_WELCOME
 
 ; 2. License Page (SayAll always shows it for interactive installs)
-; RemoteMic Bridge: use the language-selected Mac privacy-policy snapshot and require an
+; RemoteMic: use the language-selected Mac privacy-policy snapshot and require an
 ; explicit accept before installation can continue. SAYALL_LICENSE is defined
 ; in installer-hooks.nsh; MUI_LICENSEPAGE_CHECKBOX disables the next button
 ; until the user checks the localized acceptance box. Passive/silent installs

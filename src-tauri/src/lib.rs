@@ -636,7 +636,7 @@ unsafe extern "system" fn window_min_size_subclass(
 /// 界面未能正常显示时写进窗口标题的文案（2026-10-07 定稿，见 docs/product-copy.md）。
 /// 放在 Rust 是因为界面已经不工作时它也必须能显示，与托盘菜单文案同理。
 #[cfg(windows)]
-const WEBVIEW_UNAVAILABLE_TITLE: &str = "无线麦 SayAll 界面未能正常显示，请从托盘退出后重开";
+const WEBVIEW_UNAVAILABLE_TITLE: &str = "RemoteMic 界面未能正常显示，请从托盘退出后重开";
 #[cfg(windows)]
 const WEBVIEW_UNAVAILABLE_TITLE_EN: &str =
     "SayAll could not display its interface. Quit from the tray and reopen it.";
@@ -3232,7 +3232,7 @@ async fn test_button_mapping(
                 .to_owned(),
         ),
         ButtonAction::Unsupported(_) => {
-            Err("这个动作来自更新版本，当前版本不支持；请升级无线麦后重试".to_owned())
+            Err("这个动作来自更新版本，当前版本不支持；请升级RemoteMic后重试".to_owned())
         }
         ButtonAction::PageUp
         | ButtonAction::PageDown
@@ -5666,10 +5666,10 @@ fn webview_unavailable_title(app: &tauri::AppHandle) -> &'static str {
 #[cfg(windows)]
 fn apply_native_language(app: &tauri::AppHandle, preference: AppLanguage) {
     let language = effective_app_language(preference);
-    // 窗口标题统一为「SayAll 版本号」：去掉「无线麦」前缀，版本号紧随其后（2026-10-24 用户要求）。
+    // 窗口标题统一为「SayAll 版本号」：去掉「RemoteMic」前缀，版本号紧随其后（2026-10-24 用户要求）。
     let title = format!("SayAll {}", app.package_info().version);
     let (show_label, quit_label, tooltip) = match language {
-        AppLanguage::SimplifiedChinese => ("显示主界面", "退出", "无线麦 SayAll"),
+        AppLanguage::SimplifiedChinese => ("显示主界面", "退出", "RemoteMic"),
         _ => ("Show Main Window", "Quit", "SayAll"),
     };
     let title_result = match main_window(app) {
@@ -5800,7 +5800,7 @@ fn register_shortcut_capture_events(app: tauri::AppHandle) {
     // 无需界面交互的情况下用外部注入对照，区分"钩子没被系统调用"与"钩子被调用但事件
     // 被上层吞掉/过滤"。只读原子。
     //
-    // 2026-10-08 用户要求：**只在无线麦窗口处于前台时**记录，10 秒一条——后台时整条
+    // 2026-10-08 用户要求：**只在RemoteMic窗口处于前台时**记录，10 秒一条——后台时整条
     // 不打，避免空闲驻留把日志写满。代价（已与用户确认）：应用在后台时没有周期状态行，
     // 后台静默停摆要靠其它事件行判断；需要"后台也留一条"时把下面的门去掉或改成低频即可。
     std::thread::Builder::new()
@@ -6234,7 +6234,7 @@ pub fn run() {
                     .icon(icon)
                     .menu(&menu)
                     .show_menu_on_left_click(false)
-                    .tooltip("无线麦 SayAll")
+                    .tooltip("RemoteMic")
                     .on_menu_event(|app, event| match event.id.as_ref() {
                         "tray-show" => show_main_window(app, "tray_menu"),
                         "tray-quit" => app.exit(0),
@@ -6901,7 +6901,7 @@ pub fn run() {
             spawn_installer_graceful_exit_watcher(app.handle().clone());
             // 二次启动（双击快捷方式 / 再点启动图标）→ 显示主窗口的监听端。
             spawn_second_instance_listener(app.handle().clone());
-            // "打开无线麦"（自身窗口）后的 tao 可见性缓存同步：`app_launcher` 用
+            // "打开RemoteMic"（自身窗口）后的 tao 可见性缓存同步：`app_launcher` 用
             // Win32 `ShowWindow` 显示已隐藏的自身主窗口（同步生效，其后抢前台才有
             // 意义），但那会绕过 tao 的 `WindowFlags::VISIBLE` 缓存，使随后点 X 的
             // `window.hide()` 被判为"无差异"而跳过——窗口关不进托盘（2026-09-16
@@ -6910,7 +6910,7 @@ pub fn run() {
             //
             // 同一入口还必须恢复隐藏期间挂起的 WebView：`ShowWindow` 只让窗口可见，
             // 不会调用 `resume_webviews_after_show`；漏掉时窗口已显示、页面停在白屏
-            // （2026-12-11 现场：主页键 → 打开无线麦，8 秒内 suspend 仍报
+            // （2026-12-11 现场：主页键 → 打开RemoteMic，8 秒内 suspend 仍报
             // already_suspended，且全程没有 resume 日志）。
             {
                 let handle = app.handle().clone();
@@ -6927,7 +6927,7 @@ pub fn run() {
             }
             // "打开别的应用"前把自身主窗口退出置顶。自身若带 `WS_EX_TOPMOST`，
             // 前台焦点虽然切给了目标，Z 序上却永远压着它——日志 `foreground_observed`
-            // 全绿、用户只看到无线麦（2026-11-05 现场）。产品从未主动置顶主窗口，
+            // 全绿、用户只看到RemoteMic（2026-11-05 现场）。产品从未主动置顶主窗口，
             // 该样式来自外部工具或历史状态，所以这里不追来源，直接按结果兜底。
             {
                 let handle = app.handle().clone();
@@ -6958,7 +6958,7 @@ pub fn run() {
             }
             // 启动时主动撤掉历史遗留的置顶位：主窗口带 `WS_EX_TOPMOST` 时，
             // Alt+Tab 切走后焦点虽已给目标，Z 序上仍压着它（2026-11-19 反馈
-            // 「上一个应用是无线麦时连按两下卡死」）。打开应用的入口只在
+            // 「上一个应用是RemoteMic时连按两下卡死」）。打开应用的入口只在
             // `activate_or_launch` 撤顶，覆盖不到启动即带置顶位的旧状态。
             let startup_topmost_dropped =
                 sayall_windows::app_launcher::request_self_drop_topmost();
@@ -7016,7 +7016,7 @@ pub fn run() {
                 if window.label() == "main" {
                     // Alt+Tab / Win+D 切走时先撤顶：若主窗口带 `WS_EX_TOPMOST`，
                     // 焦点虽已切给目标，Z 序上仍会把它压在下面，表现为“切不过去/
-                    // 卡死”（2026-11-19 反馈：上一个应用是无线麦时连按两下）。
+                    // 卡死”（2026-11-19 反馈：上一个应用是RemoteMic时连按两下）。
                     // 启动入口只能清历史状态；这里覆盖运行期间被外部工具重新置顶。
                     let dropped = sayall_windows::app_launcher::request_self_drop_topmost();
                     if dropped {
@@ -8467,13 +8467,13 @@ mod ui_hint_tests {
         let mut state = WebviewUiHintState::default();
         assert!(state.schedule());
         assert!(!state.schedule(), "重复排定必须被忽略");
-        assert!(state.mark_showing("无线麦 SayAll".to_owned()));
+        assert!(state.mark_showing("RemoteMic".to_owned()));
         assert!(
-            !state.mark_showing("无线麦 SayAll".to_owned()),
+            !state.mark_showing("RemoteMic".to_owned()),
             "已在显示时不重复写"
         );
         assert!(!state.schedule(), "已在显示时不再排定");
-        assert_eq!(state.take_for_restore().as_deref(), Some("无线麦 SayAll"));
+        assert_eq!(state.take_for_restore().as_deref(), Some("RemoteMic"));
         assert_eq!(state.take_for_restore(), None, "恢复只发生一次");
         assert!(state.schedule(), "收起后可以再次排定");
     }
@@ -8500,7 +8500,7 @@ mod ui_hint_tests {
     fn ui_hint_copy_follows_the_product_naming_rules() {
         assert_eq!(
             WEBVIEW_UNAVAILABLE_TITLE,
-            "无线麦 SayAll 界面未能正常显示，请从托盘退出后重开"
+            "RemoteMic 界面未能正常显示，请从托盘退出后重开"
         );
         for banned in ["注入", "进程", "重载", "钩子", "提权", "端口"] {
             assert!(
@@ -8509,7 +8509,7 @@ mod ui_hint_tests {
             );
         }
         assert!(
-            WEBVIEW_UNAVAILABLE_TITLE.contains("无线麦 SayAll"),
+            WEBVIEW_UNAVAILABLE_TITLE.contains("RemoteMic"),
             "产品名必须用名称表写法（含空格）"
         );
     }
@@ -8549,7 +8549,7 @@ mod ui_hint_tests {
     }
 
     /// 主窗口若带 `WS_EX_TOPMOST`，Alt+Tab 切走后会把目标应用压在下面
-    /// （2026-11-19 反馈：上一个应用是无线麦时“点两下卡死”）。
+    /// （2026-11-19 反馈：上一个应用是RemoteMic时“点两下卡死”）。
     ///
     /// 启动时与主窗口失焦时必须主动撤顶；这里用源码契约锁住两个入口，
     /// 防止后续重构只保留“打开应用”前的那次调用。
@@ -8582,7 +8582,7 @@ mod ui_hint_tests {
         );
     }
 
-    /// 按键映射「打开无线麦」（如主页键 → 预设 `sayall`）走 `app_launcher` 的
+    /// 按键映射「打开RemoteMic」（如主页键 → 预设 `sayall`）走 `app_launcher` 的
     /// Win32 `ShowWindow`，不经过 `show_main_window`。启动时注册的自身显示同步
     /// 回调必须同时恢复隐藏期间挂起的 WebView，否则窗口已经显示、页面却停在
     /// 白屏（2026-12-11 现场：托盘隐藏后经按键打开，窗口显示 8 秒内 `suspend`

@@ -152,13 +152,13 @@ describe("open application labels", () => {
   it("prefixes 打开 with the product naming and keeps Latin spacing", () => {
     expect(openAppLabel("微信")).toBe("打开微信");
     expect(openAppLabel("WorkBuddy")).toBe("打开 WorkBuddy");
-    expect(openAppLabel("RemoteMic Bridge")).toBe("打开 RemoteMic Bridge");
+    expect(openAppLabel("RemoteMic")).toBe("打开 RemoteMic");
     expect(openAppLabel("")).toBe("打开应用");
   });
 
   it("summarizes preset and custom open-app actions with the same label", () => {
-    registerPresetAppNames([{ id: "sayall", name: "RemoteMic Bridge" }]);
-    expect(actionSummary({ type: "open_app", target: "sayall" })).toBe("打开 RemoteMic Bridge");
+    registerPresetAppNames([{ id: "sayall", name: "RemoteMic" }]);
+    expect(actionSummary({ type: "open_app", target: "sayall" })).toBe("打开 RemoteMic");
     expect(actionSummary({ type: "open_app", target: "C:\\Apps\\Example.exe" })).toBe(
       "打开 Example",
     );
@@ -171,7 +171,7 @@ describe("open application labels", () => {
   // 「自定义应用」这一部分列表。
   it("keeps known preset names when a later registration carries only a partial list", () => {
     registerPresetAppNames([
-      { id: "sayall", name: "RemoteMic Bridge" },
+      { id: "sayall", name: "RemoteMic" },
       { id: "netease_music", name: "网易云音乐" },
     ]);
     registerPresetAppNames([{ id: "C:\\Apps\\WPS.exe", name: "WPS演示" }]);
@@ -260,7 +260,7 @@ describe("phone remote button titles", () => {
     vi.mocked(invoke).mockImplementation(async (command: string) => {
       switch (command) {
         case "list_preset_apps":
-          return [{ id: "sayall", name: "RemoteMic Bridge", installed: true }];
+          return [{ id: "sayall", name: "RemoteMic", installed: true }];
         case "get_combined_actions":
           return {
             formatVersion: 1,
@@ -709,7 +709,7 @@ describe("诊断日志目录入口", () => {
 
   it("在 Tauri 运行时按精确命令名交给 Rust，并原样回传目录", async () => {
     (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    const directory = "C:\\Users\\probe\\AppData\\Local\\RemoteMic Bridge\\Logs";
+    const directory = "C:\\Users\\probe\\AppData\\Local\\RemoteMic\\Logs";
     vi.mocked(invoke).mockResolvedValue(directory);
 
     await expect(openLogDirectory()).resolves.toBe(directory);

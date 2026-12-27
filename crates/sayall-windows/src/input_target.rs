@@ -592,7 +592,7 @@ mod tests {
 
     #[test]
     fn uipi_only_blocks_targets_strictly_above_own_integrity() {
-        // 现场（2026-11-27）：无线麦 medium、拼多多商家版 high → 注入被系统丢弃。
+        // 现场（2026-11-27）：RemoteMic medium、拼多多商家版 high → 注入被系统丢弃。
         assert!(uipi_blocks("medium", "high"));
         assert!(uipi_blocks("medium", "system"));
         assert!(uipi_blocks("low", "medium"));

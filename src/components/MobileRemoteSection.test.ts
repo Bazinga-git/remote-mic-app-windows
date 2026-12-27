@@ -98,7 +98,7 @@ describe("MobileRemoteSection", () => {
 
   it("shows one download-page entry and no old download or copy controls", async () => {
     const wrapper = mount(MobileRemoteSection, { props: { snapshot: snapshot() } });
-    expect(wrapper.find(".mobile-remote-title h3").text()).toBe("RemoteMic Bridge App");
+    expect(wrapper.find(".mobile-remote-title h3").text()).toBe("RemoteMic App");
     const downloadPage = wrapper.find(".mobile-download-pill");
     expect(downloadPage.text()).toBe("下载 iOS 或 Android App");
     await downloadPage.trigger("click");
@@ -125,7 +125,7 @@ describe("MobileRemoteSection", () => {
     ]) {
       expect(wrapper.text()).not.toContain(removed);
     }
-    expect(wrapper.text()).not.toContain("RemoteMic Bridge iOS App");
+    expect(wrapper.text()).not.toContain("RemoteMic iOS App");
   });
 
   it("shows the iOS QR only after connecting and hides it after cancelling", async () => {
@@ -148,7 +148,7 @@ describe("MobileRemoteSection", () => {
 
     expect(wrapper.find(".mobile-qr-frame img").attributes("src")).toContain("data:image/png");
     expect(wrapper.find(".mobile-qr-frame img").attributes("alt")).toBe("手机 App 连接二维码");
-    expect(wrapper.find(".mobile-qr-heading").text()).toContain("用 RemoteMic Bridge App 连接这台 Windows 电脑");
+    expect(wrapper.find(".mobile-qr-heading").text()).toContain("用 RemoteMic App 连接这台 Windows 电脑");
     expect(wrapper.find(".mobile-qr-copy").text()).toContain("此二维码仅用于连接这台 Windows 电脑");
     expect(wrapper.find(".mobile-qr-copy").text()).toContain("找不到时，再扫描二维码连接手机 App");
     expect(wrapper.find(".mobile-qr-copy .small").text()).toBe("手机 App 连接二维码短时有效，自动更新。");
@@ -233,7 +233,7 @@ describe("MobileRemoteSection", () => {
         }),
       },
     });
-    expect(wrapper.text()).toContain("RemoteMic Bridge 微信小程序");
+    expect(wrapper.text()).toContain("RemoteMic 微信小程序");
     expect(wrapper.text()).toContain("正式服务尚未配置");
     const action = wrapper.findAll(".mobile-action")[1];
     expect(action.attributes("disabled")).toBeUndefined();
@@ -351,7 +351,7 @@ describe("MobileRemoteSection", () => {
     });
     expect(wrapper.text()).toContain("允许“Andy 的 iPhone”连接？");
     expect(wrapper.find(".mobile-modal").text()).toContain(
-      "这台手机将连接 RemoteMic Bridge，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。",
+      "这台手机将连接 RemoteMic，代替实体遥控器发送按键。App 支持语音时，也可以发送麦克风声音。",
     );
     expect(wrapper.text()).toContain("42");
     const allow = wrapper.findAll(".mobile-modal button").find((button) =>
@@ -478,7 +478,7 @@ describe("MobileRemoteSection", () => {
     await wrapper.findAll(".mobile-action")[1].trigger("click");
     await flushPromises();
     expect(wrapper.text()).toContain("手机遥控连接失败");
-    expect(wrapper.text()).toContain("当前版本不支持新的云端会话，请更新 RemoteMic Bridge 后重试");
+    expect(wrapper.text()).toContain("当前版本不支持新的云端会话，请更新 RemoteMic 后重试");
   });
 
   it("never renders Chinese full stops in mini-program dialog copy", () => {

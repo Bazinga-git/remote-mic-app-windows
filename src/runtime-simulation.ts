@@ -583,11 +583,11 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
   );
   assert(document.querySelectorAll(".profile-kpi").length === 4, "个人中心 KPI 不是 4 项");
   const sharePanel = document.querySelector(".share-panel");
-  assert(sharePanel !== null, "个人中心缺少分享 RemoteMic Bridge面板");
+  assert(sharePanel !== null, "个人中心缺少分享 RemoteMic面板");
   assert(
     sharePanel.compareDocumentPosition(document.querySelector(".profile-kpis")!) &
       Node.DOCUMENT_POSITION_FOLLOWING,
-    "分享 RemoteMic Bridge面板必须在累计按键上方",
+    "分享 RemoteMic面板必须在累计按键上方",
   );
   assert(
     document.querySelector(".share-panel-content") === null,
@@ -595,7 +595,7 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
   );
   assert(
     document.querySelector("#profile-share-title")?.textContent?.trim() ===
-      "分享 RemoteMic Bridge",
+      "分享 RemoteMic",
     "分享面板标题异常",
   );
   // 个人中心页外壳先挂载，日历数据要等 IPC 快照回来才出现；直接断言会把

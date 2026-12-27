@@ -8,7 +8,7 @@ $artifactDirectory = Join-Path $repositoryRoot "artifacts/windows-preview"
 $applicationPath = Join-Path $repositoryRoot "target/release/sayall-windows-app.exe"
 
 $config = Get-Content -Raw -Encoding UTF8 $configPath | ConvertFrom-Json
-if ($config.productName -ne "无线麦 SayAll") {
+if ($config.productName -ne "RemoteMic") {
     throw "Unexpected productName: $($config.productName)"
 }
 if ($config.identifier -ne "app.getsayall.remote-mic.windows") {

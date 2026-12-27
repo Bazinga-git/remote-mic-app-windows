@@ -44,8 +44,8 @@ try {
   const root = document.querySelector<HTMLElement>("#app");
   if (root) {
     root.textContent = navigator.language.toLowerCase().startsWith("zh")
-      ? "RemoteMic Bridge启动失败。请将诊断日志发送给技术支持。"
-      : "RemoteMic Bridge failed to start. Send the diagnostic log to technical support.";
+      ? "RemoteMic启动失败。请将诊断日志发送给技术支持。"
+      : "RemoteMic failed to start. Send the diagnostic log to technical support.";
   }
 }
 

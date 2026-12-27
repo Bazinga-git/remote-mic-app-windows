@@ -24,7 +24,7 @@ describe("StepSide", () => {
   });
 
   it("uses the faceted-duck icon and keeps the done badge on the complete step", () => {
-    const panel: SidePanel = { visual: "done", caption: "开始使用 RemoteMic Bridge" };
+    const panel: SidePanel = { visual: "done", caption: "开始使用 RemoteMic" };
     const wrapper = mount(StepSide, { props: { panel } });
 
     expect(wrapper.get("img.side-appicon").attributes("src")).toBe(FACETED_DUCK);

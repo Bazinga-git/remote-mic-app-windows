@@ -134,7 +134,7 @@ vi.mock("../lib/bridge", async (importOriginal) => {
     saveButtonMappings: vi.fn(async (mappings: unknown) => mappings),
     resolvePresetTarget: vi.fn(async () => null),
     listPresetApps: vi.fn(async () => [
-      { id: "sayall", name: "RemoteMic Bridge", installed: true },
+      { id: "sayall", name: "RemoteMic", installed: true },
       { id: "wechat", name: "微信", installed: true },
       { id: "netease_music", name: "网易云音乐", installed: true },
       { id: "chrome", name: "Chrome 浏览器", installed: true },
@@ -525,7 +525,7 @@ describe("buttons mapping page", () => {
     const customIndex = chips.findIndex((text) => text.includes("Registered Example"));
     expect(chips).toContain("打开自定义 APP");
     expect(chips.indexOf("打开自定义 APP")).toBeGreaterThan(
-      chips.indexOf("打开 RemoteMic Bridge"),
+      chips.indexOf("打开 RemoteMic"),
     );
     const group = section.find(".custom-app-group");
     expect(group.exists()).toBe(true);
@@ -535,7 +535,7 @@ describe("buttons mapping page", () => {
     expect(groupChips).toContain("打开 Registered Example");
     expect(groupChips.at(-1)).toBe("添加应用");
     // 预设芯片不进入自定义目标组。
-    expect(group.find("button").text()).not.toContain("打开 RemoteMic Bridge");
+    expect(group.find("button").text()).not.toContain("打开 RemoteMic");
     wrapper.unmount();
   });
 
@@ -668,7 +668,7 @@ describe("buttons mapping page", () => {
       .find((item) => item.find(".action-section-title").text() === "打开 APP")!;
     const labels = appSection.findAll("button.chip").map((button) => button.text());
     expect(labels.slice(0, 10)).toEqual([
-      "打开 RemoteMic Bridge",
+      "打开 RemoteMic",
       "打开微信",
       "打开网易云音乐",
       "打开 Chrome 浏览器",
@@ -2981,7 +2981,7 @@ describe("按键页头部：副标题与遥控器信息卡片（2026-10-04）", 
     await flushPromises();
     const card = page.find(".remote-info-card");
     expect(card.classes()).toContain("connected");
-    expect(card.text()).toContain("RemoteMic Bridge 移动端");
+    expect(card.text()).toContain("RemoteMic 移动端");
     expect(card.text()).toContain("已连接");
     expect(card.text()).not.toContain("未连接遥控器");
     expect(card.text()).not.toContain("尚未连接");
@@ -2999,7 +2999,7 @@ describe("按键页头部：副标题与遥控器信息卡片（2026-10-04）", 
     const physicalPage = mount(ButtonsPage, { props: { runtime: connecting } });
     await flushPromises();
     const physicalCard = physicalPage.find(".remote-info-card");
-    expect(physicalCard.text()).not.toContain("RemoteMic Bridge 移动端");
+    expect(physicalCard.text()).not.toContain("RemoteMic 移动端");
     expect(physicalCard.text()).toContain("正在连接遥控器");
     expect(physicalCard.find("button").text()).toBe("立即连接");
     physicalPage.unmount();

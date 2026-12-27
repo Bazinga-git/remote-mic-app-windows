@@ -245,6 +245,6 @@ export function buildSidePanel(step: OnboardingStep, ctx: SidePanelContext): Sid
     }
 
     case "complete":
-      return { visual: "done", caption: t("开始使用 RemoteMic Bridge") };
+      return { visual: "done", caption: t("开始使用 RemoteMic") };
   }
 }
