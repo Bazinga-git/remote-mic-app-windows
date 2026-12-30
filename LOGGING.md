@@ -494,7 +494,8 @@ Windows 链路/ATT/配对层」。连接失败段补三类只读日志；都不�
 配对过」的分支），不宣称已判定配对失效。
 
 - `frontend event=repair_hint phase=shown result=unknown reason=scope_connection_attempt_<n>_hid_<phase>`：
-  排查卡首次出现。`attempt` 与 `ble_connect` 对齐；判据为「持续重连 + Raw Input
+  排查卡每次连接页挂载后首次显示（含故障持续一段时间后才打开连接页、首帧即显示的
+  情况，`watch` 立即补记一次）。`attempt` 与 `ble_connect` 对齐；判据为「持续重连 + Raw Input
   `awaiting` + `matchedDeviceCount=0`」，阈值与向导重连排查卡一致（第 5 次 ≈ 60 秒）。
 - `frontend event=repair_hint phase=dismissed result=unknown reason=scope_connection_attempt_<n>_user_dismissed`：
   用户点「忽略此提醒」，只用于判断提示是否打扰，不代表问题已解决。
@@ -524,11 +525,16 @@ Windows 链路/ATT/配对层」。连接失败段补三类只读日志；都不�
 - `ble_access_denied phase=cleared ... next_error_code=<code>`：该标记由 true→false
   （下一次失败不是访问被拒）时落一行，`next_error_code` 为打断它的错误分类。
 - `frontend event=access_denied_hint phase=shown result=unknown reason=scope_connection_attempt_<n>_hid_<phase>_matched_<count>`：
-  连接页「语音键无法使用」排查卡首次出现；判据为「仍在 `reconnecting` + 最近失败为
-  访问被拒 + `reconnectAttempt ≥ 5` + 按键通道就绪（Raw Input `ready` 且
-  `matchedDeviceCount > 0`）」，调用方同时避开通用重连排查卡（按键缺席时交给通用卡，
-  也避免刚睡眠恢复、按键通道暂时缺席时把删配对抢跑到 20 次门槛之前）。
-  `hid_<phase>` / `matched_<count>` 记录当时按键通道状态，用于确认“按键正常但语音被拒”。
+  连接页「语音键无法使用」排查卡每次连接页挂载后首次显示（含故障持续一段时间后才打开
+  连接页、首帧即显示的情况）。判据为「仍在 `reconnecting` + 最近失败为访问被拒 + `reconnectAttempt ≥ 5`
+  + 按键通道就绪（Raw Input `ready` 且 `matchedDeviceCount > 0`）」，调用方同时避开
+  通用重连排查卡（按键缺席时交给通用卡，也避免刚睡眠恢复、按键通道暂时缺席时把删配对
+  抢跑到 20 次门槛之前）。`hid_<phase>` / `matched_<count>` 记录当时按键通道状态，
+  用于确认“按键正常但语音被拒”。
+- `frontend event=access_denied_hint phase=shown ... detail=buttons_page`：按键页头部在
+  同一条件下把遥控器卡片的状态行换成「语音键无法使用，查看解决方法」入口（点击跳转
+  连接页看完整步骤）时补记的曝光事件（每次按键页挂载后首次显示）；`detail=buttons_page`
+  用来区分入口来源。
 - `frontend event=access_denied_hint phase=dismissed result=unknown reason=...`：用户点
   「忽略此提醒」；只用于判断提示是否打扰，不代表问题已解决。
 - 隐私：同上一节，只落尝试次数、计数与稳定 token。
@@ -586,7 +592,7 @@ Windows 链路/ATT/配对层」。连接失败段补三类只读日志；都不�
 - `audio_pump phase=progress` 追加两项，回答"是端点慢还是我们喂不进"：
   `position_hz=<端点每秒推进的样本数>`、`position_ms=<端点累计播放毫秒>`。
   读不到播放时钟时都写 `unknown`，不得据此判负。PCM 的 `IAudioClock` 位置单位是**字节率**
-  （16 kHz 单声道 = 32000/s），换算样本要除 block align。
+  （16 kHz 双声道 s16 = 64000/s；issue #643 起渲染为左右同声双声道），换算样本要除 block align。
 - 入队失败按 error 拆分（原来共用 `aborted_enqueue_rejected`，现场分不出来）：
   `aborted_enqueue_overflow`（容量）、`aborted_enqueue_mismatch`（相位/代次不匹配），
   其余仍为 `aborted_enqueue_rejected`。注意：上面两条已让队列满不再中止会话，当前版本

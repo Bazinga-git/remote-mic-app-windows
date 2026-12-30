@@ -29,13 +29,11 @@ mod membership;
 mod onboarding;
 mod personalized_configuration;
 mod platform;
-mod recommendations;
 mod remote;
 mod settings;
 mod shortcut_icons;
 mod startup;
 mod transcripts;
-mod updater;
 mod usage;
 mod webview_memory;
 
@@ -46,17 +44,7 @@ use membership::{
     MembershipPurchase, MembershipRuntime, MembershipSnapshot, SupplementalUpdateBadge,
 };
 use platform::PlatformRuntime;
-use recommendations::{
-    capture_recommendations_preview, go_back_recommendations, hide_recommendations,
-    hide_recommendations_for_mailto_dialog, open_recommendations_mailto,
-    open_recommendations_website, restore_recommendations_after_mailto_dialog,
-    retry_recommendations, set_recommendations_header_offset, show_recommendations,
-    update_recommendations_accent,
-};
 use sayall_core::{AppIconIdentifier, AppLanguage, ThemePreference, VoiceInputTool};
-use updater::{
-    check_app_update, get_app_update_preferences, install_app_update, set_app_update_preferences,
-};
 use usage::{build_usage_profile, UsageProfile, UsageStore, UsageSync};
 
 /// 主窗口标签（`tauri.conf.json` 里由配置创建的唯一窗口）。
@@ -835,12 +823,6 @@ struct AppState {
     membership: Arc<dyn MembershipRuntime>,
     /// 移动端连接（iOS / 微信小程序）：公开构建返回 unavailable，私有构建注入。
     phone_remote: Arc<dyn remote::PhoneRemoteRuntime>,
-    /// check_app_update 暂存的待安装更新（install_app_update 取走）。
-    /// tauri_plugin_updater::Update 未实现 Debug，用手写 impl 只呈现存在性。
-    pending_update: std::sync::Mutex<Option<tauri_plugin_updater::Update>>,
-    /// 本次启动前刚完成更新时的版本号；前端取走一次后清空（对齐 Mac
-    /// `showUpdateCompletedAlert`：只在更新后的第一次启动提示）。
-    update_completed_version: std::sync::Mutex<Option<String>>,
     /// 回眸本地归档（`%LOCALAPPDATA%\SayAll\transcripts\v1`）。
     transcripts: Arc<transcripts::TranscriptStore>,
     /// 回眸允许列表的读-改-写串行化锁（添加/移除不得交错覆盖）。
@@ -857,32 +839,6 @@ impl std::fmt::Debug for AppState {
             .field("settings", &self.settings)
             .field("usage", &self.usage)
             .field("membership", &self.membership)
-            .field(
-                "pending_update",
-                &if self
-                    .pending_update
-                    .lock()
-                    .map(|u| u.is_some())
-                    .unwrap_or(false)
-                {
-                    "Some"
-                } else {
-                    "None"
-                },
-            )
-            .field(
-                "update_completed_version",
-                &if self
-                    .update_completed_version
-                    .lock()
-                    .map(|v| v.is_some())
-                    .unwrap_or(false)
-                {
-                    "Some"
-                } else {
-                    "None"
-                },
-            )
             .field("diagnostic_upload", &self.diagnostic_upload.state())
             .finish()
     }
@@ -1179,29 +1135,6 @@ async fn open_membership_checkout(
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|_| "open_checkout_failed".to_string())
-}
-
-/// 打开会员页底部的固定说明页（用户协议 / 隐私政策 / 退款政策）。
-///
-/// 与收银台同一条边界：页面只传一个枚举名，URL 由这里写死。这样既不用给
-/// WebView 开任意 URL 的 opener 权限，也不存在页面注入外链的可能。
-#[tauri::command]
-async fn open_membership_link(app: tauri::AppHandle, link: String) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    let url = match link.as_str() {
-        // 与 Mac 最新版同源：固定说明页统一走 sayall.app，不再依赖 getsayall.com。
-        "agreement" => "https://sayall.app/terms/",
-        "privacy" => "https://sayall.app/privacy/",
-        "refund" => "https://sayall.app/refund/",
-        // 大版本说明有独立页面（与 Mac 的「大版本说明」同源）。
-        "version" => "https://sayall.app/plus-version/",
-        // 键位方案市场使用公开 GitHub 仓库，与 Mac 共用同一入口。
-        "market" => "https://github.com/GetSayAll/sayall-market",
-        _ => return Err("unknown_membership_link".to_string()),
-    };
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|_| "open_membership_link_failed".to_string())
 }
 
 /// 打开服务端目录状态返回的停售/支持链接。
@@ -1629,7 +1562,6 @@ fn suspend_hidden_webviews(app: &tauri::AppHandle, reason: &'static str) {
     if let Some(webview) = main_webview(app) {
         webview_memory::suspend(&webview, "main", reason, true);
     }
-    recommendations::suspend_for_parent_hidden(app, reason);
     common_phrase_panel::suspend_if_hidden(app, reason);
 }
 
@@ -1661,7 +1593,6 @@ fn resume_webviews_after_show(app: &tauri::AppHandle, reason: &'static str) {
     if let Some(webview) = main_webview(app) {
         webview_memory::resume(&webview, "main", reason, true);
     }
-    recommendations::resume_if_active(app, reason);
 }
 
 #[cfg(windows)]
@@ -1892,13 +1823,17 @@ async fn get_rc003_etw_status(state: tauri::State<'_, AppState>) -> Result<Rc003
 /// - `vb_cable_service_installed`：VB-CABLE 驱动已装（服务键存在），端点可能
 ///   还要等重启才出现；
 /// - `vb_cable_endpoint_present`：系统里已经有带「推荐」条件的 CABLE 渲染端，
-///   语音链路当下可用（音频枚举失败按 false 处理，不影响重启提示）。
+///   语音链路当下可用（音频枚举失败按 false 处理，不影响重启提示）；
+/// - `vb_cable_install_before_boot`：VB-CABLE 服务键在本次开机前就已写好，且本次
+///   开机是完整启动——装好后已经重启过。端点仍没有时说明驱动没起来，向导给重装
+///   指引而不是再叫用户重启（2026-12-28）。
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SetupRequirements {
     reboot_required: bool,
     vb_cable_service_installed: bool,
     vb_cable_endpoint_present: bool,
+    vb_cable_install_before_boot: bool,
     /// 2026-12-19：安装器状态显示按键/语音后台部署失败或未运行，需要应用内修复。
     phone_service_repair_required: bool,
 }
@@ -1931,21 +1866,26 @@ async fn get_setup_requirements(
     let phone_service_broker_ready = false;
     let phone_service_repair_required =
         phone_service_status.repair_required() && !phone_service_broker_ready;
+    let vb_cable_service_installed = sayall_windows::vb_cable::service_installed();
+    let vb_cable_install_before_boot =
+        vb_cable_service_installed && sayall_windows::vb_cable::installed_before_current_boot();
     let requirements = SetupRequirements {
         // 安装器标记 + 活性证据：本开机内已收到完整键盘报告时，重写相同配置
         // 值并无需重启，不再提示（2026-12-14 误报修复）。
         reboot_required: sayall_windows::bthport_etw::etw_reboot_pending_with_evidence(
             key_reports_observed,
         ),
-        vb_cable_service_installed: sayall_windows::vb_cable::service_installed(),
+        vb_cable_service_installed,
         vb_cable_endpoint_present,
+        vb_cable_install_before_boot,
         phone_service_repair_required,
     };
     sayall_windows::gatt_note(format!(
-        "setup action=requirements phase=completed reboot_required={} vb_cable_service={} vb_cable_endpoint={} key_reports_observed={} phone_service_setup={} phone_service_state={} phone_service_repair={}",
+        "setup action=requirements phase=completed reboot_required={} vb_cable_service={} vb_cable_endpoint={} vb_cable_install_before_boot={} key_reports_observed={} phone_service_setup={} phone_service_state={} phone_service_repair={}",
         requirements.reboot_required,
         requirements.vb_cable_service_installed,
         requirements.vb_cable_endpoint_present,
+        requirements.vb_cable_install_before_boot,
         key_reports_observed,
         phone_service_status.setup.label(),
         phone_service_status.service.label(),
@@ -3129,6 +3069,7 @@ fn button_mapping_log_summary(mappings: &ButtonMappings) -> String {
     let mut focus_input_count = 0_usize;
     let mut common_phrases_count = 0_usize;
     let mut app_switcher_count = 0_usize;
+    let mut toggle_dark_mode_count = 0_usize;
     let mut scroll_count = 0_usize;
     let mut page_scroll_count = 0_usize;
     let mut mouse_count = 0_usize;
@@ -3143,6 +3084,7 @@ fn button_mapping_log_summary(mappings: &ButtonMappings) -> String {
                 ButtonAction::FocusInput => focus_input_count += 1,
                 ButtonAction::OpenCommonPhrases => common_phrases_count += 1,
                 ButtonAction::AppSwitcher => app_switcher_count += 1,
+                ButtonAction::ToggleDarkMode => toggle_dark_mode_count += 1,
                 ButtonAction::Scroll { .. } => scroll_count += 1,
                 ButtonAction::PageUp
                 | ButtonAction::PageDown
@@ -3158,7 +3100,7 @@ fn button_mapping_log_summary(mappings: &ButtonMappings) -> String {
         }
     }
     format!(
-        "enabled={} schema_version={} button_count={} unparsed_button_count={} shortcut_count={shortcut_count} open_app_count={open_app_count} focus_input_count={focus_input_count} common_phrases_count={common_phrases_count} app_switcher_count={app_switcher_count} scroll_count={scroll_count} page_scroll_count={page_scroll_count} mouse_count={mouse_count} macro_count={macro_count} disabled_cell_count={disabled_count} unsupported_count={unsupported_count}",
+        "enabled={} schema_version={} button_count={} unparsed_button_count={} shortcut_count={shortcut_count} open_app_count={open_app_count} focus_input_count={focus_input_count} common_phrases_count={common_phrases_count} app_switcher_count={app_switcher_count} toggle_dark_mode_count={toggle_dark_mode_count} scroll_count={scroll_count} page_scroll_count={page_scroll_count} mouse_count={mouse_count} macro_count={macro_count} disabled_cell_count={disabled_count} unsupported_count={unsupported_count}",
         mappings.enabled,
         mappings.schema_version,
         mappings.actions.len(),
@@ -3231,6 +3173,13 @@ async fn test_button_mapping(
             "「切换应用」需要真实按下绑定的遥控器按键：打开切换器后用方向键选择、按“确定”确认、返回取消"
                 .to_owned(),
         ),
+        ButtonAction::ToggleDarkMode => tauri::async_runtime::spawn_blocking(move || {
+            sayall_windows::system_appearance::toggle_dark_mode_logged("button_test")
+                .map(|_| platform.send_input_snapshot())
+        })
+        .await
+        .map_err(|error| format!("测试切换深色模式任务失败：{error}"))?
+        .map_err(|reason| format!("切换深色模式失败：{reason}")),
         ButtonAction::Unsupported(_) => {
             Err("这个动作来自更新版本，当前版本不支持；请升级RemoteMic后重试".to_owned())
         }
@@ -5433,32 +5382,6 @@ async fn set_open_window_at_launch(
     result
 }
 
-/// 本次启动前刚完成更新时的版本号；没有则返回 `null`。
-///
-/// 对齐 Mac `showUpdateCompletedAlert`：只在更新后的第一次启动提示一次。
-/// 前端取走后清空——同一次运行里再挂载页面不会重复弹。
-#[tauri::command]
-fn take_update_completed_version(state: tauri::State<'_, AppState>) -> Option<String> {
-    let version = take_pending_update_completed_version(&state.update_completed_version);
-    sayall_windows::gatt_note(format!(
-        "startup feature=update_completed action=take terminal_result=passed available={}",
-        version.is_some()
-    ));
-    version
-}
-
-/// 一次性取走待提示的版本号（纯逻辑，便于单测「只提示一次」）。
-///
-/// 锁中毒时按「没有待提示」处理：更新提示不是功能路径，不能因此阻塞前端。
-fn take_pending_update_completed_version(
-    pending: &std::sync::Mutex<Option<String>>,
-) -> Option<String> {
-    pending
-        .lock()
-        .ok()
-        .and_then(|mut pending_version| pending_version.take())
-}
-
 #[tauri::command]
 fn get_launch_at_login(state: tauri::State<'_, AppState>) -> Result<bool, String> {
     let started = std::time::Instant::now();
@@ -6155,8 +6078,6 @@ pub fn run() {
         // 用户看到的就是「按钮点了没反应」（2026-10-19 实测）。站外链接改由推荐页
         // 自己的 `on_new_window` / `on_navigation` 交给系统浏览器。
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
-        // 应用内更新（GitHub Releases 静态 latest.json + minisign 验签）。
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_page_load(|webview, payload| {
             let phase = match payload.event() {
                 tauri::webview::PageLoadEvent::Started => "started",
@@ -6861,10 +6782,6 @@ pub fn run() {
                 usage,
                 membership: membership_runtime,
                 phone_remote: phone_remote_runtime,
-                pending_update: std::sync::Mutex::new(None),
-                update_completed_version: std::sync::Mutex::new(
-                    completed_update.then(|| app.package_info().version.to_string()),
-                ),
                 transcripts: transcript_store,
                 transcript_allowlist_lock: std::sync::Mutex::new(()),
                 diagnostic_upload,
@@ -6882,7 +6799,6 @@ pub fn run() {
                         snapshot.recordings.len()
                     ));
                 });
-            app.manage(recommendations::RecommendationsState::default());
             // 按键宿主进程（切片 1：骨架/握手/生命周期；钩子迁移见后续切片）：
             // 失败仅记录日志并保持 fail-open，不阻塞启动。
             let _ = sayall_windows::key_host::start_global();
@@ -7002,11 +6918,6 @@ pub fn run() {
                     if let Some(webview) = main_webview(window.app_handle()) {
                         webview_memory::set_memory_level(&webview, "main", "focus_gained", false);
                     }
-                    recommendations::set_memory_level_if_active(
-                        window.app_handle(),
-                        "focus_gained",
-                        false,
-                    );
                 }
             } else if let tauri::WindowEvent::Focused(false) = event {
                 // 工具选择后的一次性输入法对齐（2026-10-03）：用户刚在连接页选过工具、
@@ -7030,11 +6941,6 @@ pub fn run() {
                     if let Some(webview) = main_webview(window.app_handle()) {
                         webview_memory::set_memory_level(&webview, "main", "focus_lost", true);
                     }
-                    recommendations::set_memory_level_if_active(
-                        window.app_handle(),
-                        "focus_lost",
-                        true,
-                    );
                 }
             } else if window.label() == "main"
                 && matches!(
@@ -7054,9 +6960,6 @@ pub fn run() {
                         None => {}
                     }
                 }
-                // 推荐页子 WebView 的位置/尺寸不是 CSS 布局的一部分；窗口缩放和
-                // 跨屏 DPI 变化后按固定侧栏宽度重新贴边（页面未显示时是 no-op）。
-                recommendations::relayout(window.app_handle());
             }
         });
 
@@ -7098,7 +7001,6 @@ pub fn run() {
         get_membership_alipay_purchase,
         expire_membership_alipay_purchase,
         fetch_supplemental_update_badge,
-        open_membership_link,
         open_membership_external_url,
         get_system_accent_color,
         get_diagnostic_report,
@@ -7110,17 +7012,6 @@ pub fn run() {
         open_windows_settings,
         hide_main_window,
         hide_main_window_from_title_bar,
-        show_recommendations,
-        retry_recommendations,
-        update_recommendations_accent,
-        set_recommendations_header_offset,
-        hide_recommendations,
-        capture_recommendations_preview,
-        hide_recommendations_for_mailto_dialog,
-        restore_recommendations_after_mailto_dialog,
-        open_recommendations_website,
-        open_recommendations_mailto,
-        go_back_recommendations,
         scan_paired_remotes,
         get_connection_snapshot,
         connect_remote,
@@ -7240,14 +7131,9 @@ pub fn run() {
         set_launch_at_login,
         get_open_window_at_launch,
         set_open_window_at_launch,
-        take_update_completed_version,
         report_theme_result,
         get_app_icon,
         set_app_icon,
-        get_app_update_preferences,
-        set_app_update_preferences,
-        check_app_update,
-        install_app_update,
         report_frontend_event,
         report_voice_input_event,
         run_runtime_simulation_voice_session,
@@ -7292,7 +7178,6 @@ pub fn run() {
         get_membership_alipay_purchase,
         expire_membership_alipay_purchase,
         fetch_supplemental_update_badge,
-        open_membership_link,
         open_membership_external_url,
         get_system_accent_color,
         get_diagnostic_report,
@@ -7304,17 +7189,6 @@ pub fn run() {
         open_windows_settings,
         hide_main_window,
         hide_main_window_from_title_bar,
-        show_recommendations,
-        retry_recommendations,
-        update_recommendations_accent,
-        set_recommendations_header_offset,
-        hide_recommendations,
-        capture_recommendations_preview,
-        hide_recommendations_for_mailto_dialog,
-        restore_recommendations_after_mailto_dialog,
-        open_recommendations_website,
-        open_recommendations_mailto,
-        go_back_recommendations,
         scan_paired_remotes,
         get_connection_snapshot,
         connect_remote,
@@ -7434,14 +7308,9 @@ pub fn run() {
         set_launch_at_login,
         get_open_window_at_launch,
         set_open_window_at_launch,
-        take_update_completed_version,
         report_theme_result,
         get_app_icon,
         set_app_icon,
-        get_app_update_preferences,
-        set_app_update_preferences,
-        check_app_update,
-        install_app_update,
         report_frontend_event,
         report_voice_input_event
     ]);
@@ -7574,24 +7443,6 @@ mod tests {
         assert!(needs_win32_restore_after_show(false, false));
         assert!(needs_win32_restore_after_show(true, true));
         assert!(!needs_win32_restore_after_show(false, true));
-    }
-
-    #[test]
-    fn update_completed_version_is_taken_once() {
-        let pending = std::sync::Mutex::new(Some("1.0.0".to_owned()));
-
-        // 第一次取走：返回版本号并清空。
-        assert_eq!(
-            take_pending_update_completed_version(&pending),
-            Some("1.0.0".to_owned())
-        );
-        // 同一次运行里再挂载页面不会再弹（对齐 Mac 的「只提示一次」）。
-        assert_eq!(take_pending_update_completed_version(&pending), None);
-        // 普通启动（没有更新完成）永远是 None，不编造版本号。
-        assert_eq!(
-            take_pending_update_completed_version(&std::sync::Mutex::new(None)),
-            None
-        );
     }
 
     /// 版本号唯一来源（2026-09-30 收敛）：安装包名、exe 版本资源、关于页显示、

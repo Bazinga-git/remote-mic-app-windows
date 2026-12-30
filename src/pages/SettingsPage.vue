@@ -24,7 +24,6 @@ import type {
 import DiagnosticsSection from "./settings/DiagnosticsSection.vue";
 import PermissionsSection from "./settings/PermissionsSection.vue";
 import { generalSettingsRows } from "../private/supplemental-pages";
-import { appUpdateProgressText, useAppUpdate } from "../lib/app-update";
 import { useTheme } from "../lib/theme";
 import { useLanguage } from "../lib/language";
 import { effectiveLanguage } from "../lib/language-state";
@@ -39,20 +38,6 @@ const emit = defineEmits<{ "restart-onboarding": [] }>();
  */
 const injectedGeneralSettingsRows = generalSettingsRows();
 
-const {
-  phase,
-  info,
-  errorMessage,
-  progress,
-  includePrereleases,
-  preferenceBusy,
-  preferenceError,
-  check,
-  install,
-  loadUpdatePreferences,
-  setIncludePrereleases,
-  refreshUpdateInformation,
-} = useAppUpdate();
 const {
   preference: themePreference,
   busy: themeBusy,
@@ -92,49 +77,6 @@ const version = computed(() => props.runtime?.appVersion ?? "—");
  * 本页标题分别走 `nav.*` / `page.*` 词表。
  */
 const pageTitle = computed(() => tPage("设置"));
-
-const checking = computed(() => phase.value === "checking");
-const installing = computed(() => phase.value === "downloading" || phase.value === "installing");
-const canCheck = computed(() => !checking.value && !installing.value);
-const updateAvailable = computed(() => phase.value === "available" && info.value?.version != null);
-const upToDate = computed(() => phase.value === "up-to-date");
-const failed = computed(() => phase.value === "failed");
-const notes = computed(() => info.value?.notes?.trim() || null);
-
-// 更新/偏好读取失败的原始错误只进控制台：界面用固定文案，避免把 Rust/插件
-// 原始错误直接暴露给用户（诊断日志仍可在 Rust 侧查到）。
-watch(errorMessage, (message) => {
-  if (message) console.warn(`update check failed: ${message}`);
-});
-watch(preferenceError, (message) => {
-  if (message) console.warn(`update preferences failed: ${message}`);
-});
-
-/**
- * 更新状态行（对齐 Mac 设置页的“已是最新版本 / 正在检查”一行）：语气由状态
- * 决定，成功给绿色，失败给错误色，进行中给中性文案。
- */
-const updateStatus = computed<{ tone: "success" | "error" | "pending" | "idle"; text: string }>(
-  () => {
-    if (phase.value === "installing") {
-      return { tone: "pending", text: t("正在安装更新，应用将自动重启…") };
-    }
-    if (phase.value === "downloading") {
-      return {
-        tone: "pending",
-        text: t("正在下载更新… {progress}", {
-          progress: appUpdateProgressText(progress.value),
-        }),
-      };
-    }
-    if (checking.value) return { tone: "pending", text: t("正在检查更新…") };
-    if (upToDate.value) return { tone: "success", text: t("已经是最新版本。") };
-    if (failed.value) {
-      return { tone: "error", text: t("检查更新失败，请稍后重试。") };
-    }
-    return { tone: "idle", text: t("手动检查是否有新版本。") };
-  },
-);
 
 const launchAtLogin = ref(false);
 /**
@@ -196,17 +138,7 @@ async function runOnboardingWizard(): Promise<void> {
   }
 }
 
-async function onCheck(): Promise<void> {
-  await check(true);
-}
 
-async function onInstall(): Promise<void> {
-  await install();
-}
-
-async function onPreviewToggle(event: Event): Promise<void> {
-  await setIncludePrereleases((event.target as HTMLInputElement).checked);
-}
 
 async function onThemeChange(event: Event): Promise<void> {
   await setThemePreference((event.target as HTMLInputElement).value as ThemePreference);
@@ -326,7 +258,6 @@ async function applyImportedSettings(
   appIcon.value = snapshot.appIcon;
   launchAtLogin.value = snapshot.launchAtLogin;
   openWindowAtLaunch.value = snapshot.openWindowAtLaunch;
-  void loadUpdatePreferences();
   await setThemePreference(snapshot.themePreference);
   await setLanguagePreference(snapshot.applicationLanguage);
 }
@@ -384,9 +315,7 @@ async function onImportMappingConfiguration(): Promise<void> {
 
 onMounted(() => {
   void (async () => {
-    await loadUpdatePreferences();
     // 对齐 Mac 关于页 onAppear 自动信息检查；开关只决定检查通道。
-    await refreshUpdateInformation();
   })();
   void getLaunchAtLogin()
     .then((enabled) => { launchAtLogin.value = enabled; })
@@ -793,12 +722,26 @@ const ROW_ICONS: Record<string, { strokes: string[]; fills?: string[] }> = {
 .check-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .check-button { display: inline-flex; align-items: center; gap: 7px; }
 .check-button svg { width: 15px; height: 15px; }
+.check-button svg.spinning { animation: update-check-spin 0.8s linear infinite; }
+@keyframes update-check-spin {
+  to { transform: rotate(360deg); }
+}
 .settings-divider { width: 100%; height: 1px; margin: 2px 0; border: 0; background: var(--border); }
 .update-status { margin: 0; font-size: 13.5px; line-height: 1.5; }
 .update-status.success { color: var(--success-text); font-weight: 600; }
 .update-status.error { color: var(--error-text); }
-.update-status.pending { color: var(--muted); }
+.update-status.pending { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .update-status.idle { color: var(--muted); }
+.update-status-spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: update-check-spin 0.8s linear infinite;
+}
 
 /* 分组：标题在卡外（Mac settings.general.title），卡内每行左侧图标、右侧操作。
    `.settings-section` / `.section-title` 放在全局 styles.css：子组件也会输出

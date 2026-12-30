@@ -131,13 +131,6 @@ describe("侧栏宽度与推荐页偏移同步", () => {
     expect(css).toMatch(/\.app-shell\s*\{[^}]*grid-template-columns:\s*130px/);
   });
 
-  it("推荐页子 WebView 使用同一个 130px 偏移", () => {
-    const rust = readFileSync(
-      join(process.cwd(), "src-tauri", "src", "recommendations.rs"),
-      "utf8",
-    );
-    expect(rust).toMatch(/const SIDEBAR_WIDTH:\s*f64\s*=\s*130\.0;/);
-  });
 });
 
 // 2026-11-06 Andy：标题栏颜色与侧栏始终一致，去掉标题栏 logo/文字；侧栏高度、
@@ -193,18 +186,6 @@ describe("自定义标题栏与 Mac 侧栏尺寸", () => {
     );
   });
 
-  it("推荐页子 WebView 让出标题栏高度", () => {
-    const rust = readFileSync(
-      join(process.cwd(), "src-tauri", "src", "recommendations.rs"),
-      "utf8",
-    );
-    expect(rust).toMatch(/const TITLEBAR_HEIGHT:\s*f64\s*=\s*32\.0;/);
-    expect(rust).toMatch(/const CONTENT_GAP:\s*f64\s*=\s*8\.0;/);
-    expect(rust).toMatch(/let content_top = TITLEBAR_HEIGHT \+ top;/);
-    expect(rust).toMatch(/LogicalPosition::new\(SIDEBAR_WIDTH, content_top\)/);
-    expect(rust).toMatch(/size\.width - SIDEBAR_WIDTH - CONTENT_GAP/);
-    expect(rust).toMatch(/size\.height - content_top - CONTENT_GAP/);
-  });
 });
 
 describe("回眸与组合动作卡片跟随设置页材质", () => {

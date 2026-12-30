@@ -1,5 +1,55 @@
 # TODO
 
+## 正式版更新灰度放量（对齐 Mac Sparkle phased rollout，2026-12-29）
+
+- [x] 正式版手动发现的更新在同进程、同通道、同版本的后台复查后仍可安装。切换通道、撤回、换版或取走安装候选时清除记录。
+- [x] 灰度间隔使用独立数值变量，清单回读校验整数类型，Rust 测试调用 pwsh 生成清单后用 Tauri 解析。
+- [x] 发布清单：`generate-updater-manifest.ps1` 新增 `-PhasedRolloutInterval`（默认 `86400` 秒，取值 `0` 或 1–9007199254740991；`0` 不写入字段 = 立即全量），`latest.json` 写入可选字段 `phased_rollout_interval` 并做 round-trip 自检；`windows-release.yml` 强制版本 Tag ref，按「dispatch 输入 > annotated tag 注释 `Phased-Rollout-Interval: <秒>` > 默认 `86400`」解析组间隔（打 tag 自动触发，紧急全量在 tag 注释里写 `Phased-Rollout-Interval: 0`）。
+- [x] 客户端：`check_app_update` 新增 `userInitiated` 参数（前端手动检查传 `true`）；正式版后台检查（启动/每日自动、设置页信息查询）按本地随机标识（`<app_config>/update-rollout.json`，不上传）+ 候选版本哈希分 7 组，`可见时间 = pub_date + 组号 × 间隔`，未到时间返回“已是最新”并写 `updater.check.rollout.deferred`；手动检查绕过（`rollout.bypass reason=user_initiated`）；预览通道不参与（`reason=preview_channel`）；字段缺失/0/非法值 fail-open 立即放行。
+- [x] 官网私有仓 `prepare-windows-update-feeds.mjs`：校验 `phased_rollout_interval` 为正整数 JS 安全整数，否则拒绝发布；合法值原样透传到 stable/preview 清单。
+- [x] 自动化 `passed`：`cargo test -p sayall-windows-app updater::tests` 17 passed / 1 ignored（新增 5 个灰度分组/延迟/绕过/持久化用例）；`cargo fmt --all -- --check`；`pnpm test` 68 文件 1092 passed；`pnpm exec vue-tsc --noEmit`；PS 5.1 夹具实测 `generate-updater-manifest.ps1` 默认 86400 / 43200 / 0 省略 / 6 类非法值拒绝、tag 注释解析 7/7；私有仓 `node --test scripts/prepare-windows-update-feeds.test.mjs` 12/12 passed。
+- [x] 本地更新测试实例 E2E `passed`（2026-12-29）：public-only release 测试实例（宿主 `edf5142a`，临时 config：http 端点 + CDP 9222，version 2.0.6，热缓存构建 2m56s）+ 本地 feed `127.0.0.1:8787` + CDP invoke：首启无状态文件建 `update-rollout.json`（随机 group 0 立即可见）、受控 group 6 后台 `rollout.deferred eligible_in_s=518399`、手动 `bypass reason=user_initiated`、预览 `bypass reason=preview_channel`、关预览恢复 deferred、过去 2 天 `eligible_in_s=345600`、满 6 天 available、字段缺失/字面 0 fail-open、重启后 group 6 持久 deferred；测试后 appdata 按备份还原（哈希一致）、已装 2.0.22 未动并重启。详见 [Testing/WindowsPhasedUpdateRollout.md](Testing/WindowsPhasedUpdateRollout.md)。
+- [ ] `deferred`：五组件注入安装包与真实 CDN/GitHub 端点发布验收（含安装版设置页手动按钮真实点击、真实 7 天逐组放量、状态文件损坏自愈
+：按键页「语音键无法使用」入口与排查卡曝光补记（2026-12-29）
+
+- [x] 背景：2.0.6 实验 C 日志（`experiment-c-after-20261229.rmlog`，受控解密）确认移除并重新扫描 CM591 适配器后仍 54/54 次完整发现为 4 条 GATT 路径 `gatt_status=3` + 第 5 条 selector `FromIdAsync` 无服务对象 → 根因定位为本次开机 Windows 配对/GATT 记录失效（非应用、非适配器设备节点、非遥控器）；详见 `Bugs/2026-12-26-rc003-reboot-gatt-access-denied.md`。
+- [x] 日志缺口 1：用户故障期间一直在按键页，排查卡只在连接页 → `ButtonsPage.vue` 遥控器信息卡片的状态行在同条件（`shouldShowAccessDeniedRepairHint`）下换成可点击入口「语音键无法使用，查看解决方法」（跳转连接页，不插行、不改变卡片高度），曝光记 `frontend event=access_denied_hint … detail=buttons_page`；样式 `.remote-info-card .remote-info-repair-link`、英文翻译同步。
+- [x] 日志缺口 2：打开连接页时卡片条件已满足（无 false→true 翻转）不补记曝光 → 连接页 `repair_hint` / `access_denied_hint` 曝光 `watch` 加 `immediate: true`；`LOGGING.md` 同步。
+- [x] GATT 服务对象生命周期加固（同 PR，非 #621 根因）：`gatt_discovery::service_from_all_services` 不匹配的服务、`voice_priority::connected_hid_devices` 判断 HID UUID 后的服务、`spawn_uncached_service_refresh` 的辅助 `BluetoothLEDevice` 补显式 `Close()`（Windows 会把未 Close 的 128-bit 服务记为 in use 导致后续 AccessDenied，公开同类：MS Q&A #909251 / bleak #1291 / universal_ble #400）；#621 首次失败发生在新进程 path1、早于这些路径，故非根因。正常路径返回值/逻辑不变，只释放原本被丢弃的对象。
+- [x] 自动化 `passed`：前端 `vitest run`（`--maxWorkers=2`）68 文件 **1095 passed**（`reconnect-repair-hint.test.ts` buttons 来源 detail；`ConnectionPage.test.ts` 首帧补记曝光；`ButtonsPage.test.ts` 入口展示/点击跳转/曝光事件与正常连接/普通重连不出现入口守卫；`ButtonsPage.styles.test.ts` 入口样式回归）；`vue-tsc --noEmit`、`vite build` 通过；Rust `cargo fmt --all -- --check`、`cargo test --workspace` **1290 passed / 0 failed / 28 ignored**（sayall-windows 884 passed / 26 ignored）、`cargo check --workspace`、`cargo check -p sayall-windows-app --features runtime-simulation` 通过。
+- [ ] `deferred`：真实安装包里按键页入口与连接页排查卡的视觉/点击复核（低风险改动，未出包）。
+
+## 切换深色模式：按键动作 + 组合动作步骤（对齐 Mac，2026-12-28）
+
+- [x] 按键页「系统与媒体」新增系统动作「切换深色模式」（`ButtonAction::ToggleDarkMode` / `toggle_dark_mode`，英文 `Toggle Dark Mode`，对齐 Mac `toggleDarkMode`）：动作选择芯片无固定快捷键提示，点击写入按键动作，动作格摘要显示「切换深色模式」，不可按住连发；经后台串行队列异步执行、不阻塞按键引擎线程，异步失败/受理失败写 `last_error`「切换深色模式失败：…」；`test_button_mapping` 命令（仿真/测试入口）同步执行一次切换并返回快照；`BUTTON_MAPPINGS_SCHEMA_VERSION` 8→9；个性化配置导出/导入与 Mac `toggleDarkMode` 互相转换。
+- [x] 组合动作步骤 `toggle_dark_mode`（界面「切换深色模式」；摘要「Windows 系统外观」）：一次在 Windows 浅色与深色模式之间切换，无需参数（默认 5 秒超时）；`.sayall` 共享格式（macOS）没有该步骤，导出含此步骤的组合动作仍按既有规则整体拒绝并点名原因。
+- [x] 执行：`sayall-windows::system_appearance` 只读写当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` 的 `AppsUseLightTheme` / `SystemUsesLightTheme`（0 深色、1 浅色，缺失按浅色），以 `AppsUseLightTheme` 判定当前模式并把两项一起切到相反值；写入后读回确认，再 `SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, "ImmersiveColorSet")` 通知资源管理器/任务栏/已打开应用刷新；无需管理员权限；按键动作与组合动作步骤全局串行；失败路径（读取/写入/读回不一致/广播失败）不谎报成功；日志记录 `system_appearance action=toggle_dark_mode …` 与 `map_macro_step_detail action=toggle_dark_mode mode=… broadcast=…`。
+- [x] 自动化 `passed`：`scripts/ci-preflight.ps1` 全 8 步通过：前端 68 文件 1091 passed（新增深色模式芯片/摘要/预设提示/组合动作步骤用例）、`pnpm build`（vue-tsc + vite）；`cargo test --workspace`（sayall-windows 884 passed / 26 ignored，sayall-windows-app 256 passed / 2 ignored；含按键动作往返/不可连发/异步调度与失败上报、个性化配置双向转换、组合动作步骤校验/分发/导出拒绝）；`cargo check --workspace`；`cargo check -p sayall-windows-app --features runtime-simulation`。
+- [x] 本机实测 `passed`：`system_appearance::tests::toggles_real_registry_and_restores` 与 `queued_requests_toggle_in_order_and_restore`（`--ignored`，真实注册表）连续切换两次并恢复原值、广播成功（`before=(1,1) → after_first=(0,0) mode=Dark broadcast=true → after_second=(1,1) mode=Light`）；浏览器预览（vite + Chrome CDP，1066×800）按键页「系统与媒体」中英文均可见「切换深色模式 / Toggle Dark Mode」芯片、无快捷键提示、点击后摘要与选中态正确、无水平溢出；组合动作页动作卡/步骤详情检查通过。
+- [ ] `deferred`：出测试包后在安装版用遥控器按键分别验证按键动作与组合动作步骤（浅色→深色→浅色、已打开应用/资源管理器实际刷新）。
+
+## 渲染输出默认左右同声（issue #643，2026-12-28）
+
+- [x] 根因（issue #643 实测 + 本机回环探针复现）：BLE 语音是 16 kHz 单声道，旧实现以 `WaveFormat::new(16, 16, Int, 16000, 1, None)` 请求渲染客户端；wasapi 0.24 在未给通道掩码时按 `(1 << 声道数) - 1` 生成掩码，1 声道即 `0x1`（SPEAKER_FRONT_LEFT）。共享模式引擎据此只把语音映射到立体声端点左声道，`CABLE Output` 右声道恒为 0（本机回环 `CABLE In 16ch`→`CABLE Output` 旧格式 L rms 13733.5 / R rms 0.5，右声道 −89.14 dB），只取右声道或做 (L+R)/2 的下游会收不到或掉 6 dB。
+- [x] 修复（2026-12-28 用户决定：默认左右同声，不加设置开关）：渲染客户端改为 16 kHz / 16-bit / 2 声道、掩码 `0x3`（FL|FR）；`pump` 把每个单声道样本复制为 L=R 交织写出（`interleave_dual_mono`）；`position_samples` 改按双声道 block align 换算；`audio_worker started` / `audio_endpoint select` / `open client_initialized` 三条日志的声道数同步为 `channels={RENDER_CHANNELS}`（`requested_channels=2`），LOGGING.md 字节率说明同步；新增回环取证探针 `examples/dual_mono_probe.rs`。issue 中的「自动/自定义多通道映射」未实现（默认左右同声覆盖双声道场景）。
+- [x] 自动化 `passed`：`cargo fmt --all -- --check`；`cargo test --workspace` 19 个测试目标 1279 passed / 0 failed / 26 ignored（含新增 `render_format_requests_front_left_and_right_stereo`、`dual_mono_interleaves_every_sample_into_both_channels`）；`cargo check --workspace`；`cargo check -p sayall-windows-app --features runtime-simulation`；`scripts/ci-preflight.ps1` 8 步全部 PASS。
+- [x] 本机 WASAPI 回环实测 `passed`（`examples/dual_mono_probe.rs`，`CABLE In 16ch` → `CABLE Output` 48 kHz / 16-bit / 双声道抓取）：新格式 dual-mono L/R peak 22967/22966、rms 13675.7/13675.7（右−左 0.00 dB 一致）；生产 `AudioSink` 真端点忽略测试 `cable_endpoint_unmutes_on_open_and_each_session`（16ch 端点）passed。`CABLE Input` 端点因本机安装版 SayAll 正在持有（0x8889000A）本轮未测。
+- [ ] `deferred`：出测试包后在安装版按住语音键走完整 BLE→WASAPI→输入法链路复核左右声道电平与上屏（RC001/RC003 真机）。
+
+## 向导：VB-CABLE 已重启仍无端点时给重装指引（2026-12-28）
+
+- [x] 背景（12-28 客户现场，2.0.6 日志 + 设备管理器截图）：VB-CABLE 装好后完整重启两次（boot_type=full）仍无端点（active_virtual_cable_count=0，端点枚举与安装前一致），服务键 `VBAudioVACMME` 存在但设备管理器里没有 VB-Audio 设备（驱动未装成）；向导此前只看「服务键在 + 无端点」就反复提示「重启一次电脑后…」，客户反复重启。
+- [x] 新状态：`get_setup_requirements` 增加只读字段 `vb_cable_install_before_boot`（`vb_cable::installed_before_current_boot`：服务键 `LastWriteTime` 早于本次开机时间且本次开机为完整启动；快速启动/休眠恢复/读不到时间时保守为 false）。服务键存在且该字段为 true 时，`audio.install_required` 卡片改为「VB-CABLE 没有装好」+ 重装 3 步（完整解压后右键 VBCABLE_Setup_x64.exe 以管理员身份运行 → 点「Install Driver」→ 等「安装完成，需要重启」提示再重启，回来点「重新检测」），按钮「重新检测」「打开官方下载页」，底部阻断句「VB-CABLE 没有装好，请重新安装后再继续。」；评审补充：向导顶部联合提示（非「选择语音设备」步骤可见）同状态改给「VB-CABLE 没有装好」重装指引（不再说「语音设备需要重启一次」）；`evaluateGate` 与门禁码不变，本次开机内刚装（旧「VB-CABLE 已经装好」提示）和端点出现后的正常选择/继续均不受影响；`setup action=requirements` 日志新增 `vb_cable_install_before_boot=`。`boot_time()` 从 `bthport_etw` 提到 `boot_type` 共用。
+- [x] 自动化 `passed`：`cargo test --workspace`（sayall-windows 876 passed / 24 ignored，含 vb_cable 3 个单测；sayall-windows-app 255 passed / 2 ignored）、`cargo fmt --all -- --check`、`cargo check --workspace`、`cargo check -p sayall-windows-app --features runtime-simulation`；前端 `pnpm test` 68 files / 1087 passed（AudioStep / OnboardingPage / setup-readiness 新用例覆盖重装卡文案、顶部联合提示与端点出现后仍可继续）、`pnpm build`（vue-tsc + vite build）；浏览器预览实测 `OnboardingPage` 两种状态（现有「VB-CABLE 已经装好」与新增「VB-CABLE 没有装好」）。设计稿 `artifacts/design/2026-12-28-onboarding-vbcable-repair-prompt.html`。
+- [ ] `deferred`：安装版真机复验（客户按步骤重装 VB-CABLE 后端点出现可继续；已装未重启仍显示旧提示；重装后仍无端点的真实现场）。
+
+## 设置页检查更新阻塞预览开关与重复检查（2026-12-28）
+
+- [x] 根因：①「检查预览版更新」开关在检查进行中整段禁用，而「正在检查更新…」只是分隔线下方的弱化小字，用户只看到开关点不动、看不到原因；② 启动/每日自动检查成功后不刷新设置页 6 小时信息缓存，每次启动后首次进入设置页都会再发起一次完整网络检查并等待结果。
+- [x] 修复：检查进行中开关保持可操作（仅保存偏好或下载/安装期间禁用），切换即重置状态并按新通道立即重查；`check_app_update` 增加调用代次（`AppState.update_check_generation`），旧通道迟到结果不再改写或清空 `pending_update`（前端仍按既有 generation 丢弃）；检查中按钮就地显示「正在检查…」并转动图标，状态行同步显示转圈提示（对齐 Mac ProgressView）；任意成功检查（含启动/每日自动检查）结果都刷新 6 小时复用时间，失败清空缓存。
+- [x] 自动化 `passed`：前端 `pnpm test` 68 文件 1081 passed、`pnpm build`（vue-tsc + vite build）通过；Rust `cargo fmt --all -- --check`、`cargo check --workspace`、`cargo test --workspace` 19 个测试目标 1277 passed / 0 failed / 26 ignored（`sayall-windows-app --lib` 255 passed / 2 ignored，含新增 `superseded_check_generation_is_not_current`）、`cargo check -p sayall-windows-app --features runtime-simulation` 通过。浏览器 E2E（vite + Chrome CDP + 最小 IPC 桩）5 场景通过：检查中开关可操作且按钮/状态行明确显示检查中、真实鼠标在检查中切换开关立即保存并按新通道重查、新通道完成回到「已经是最新版本。」、同进程再次进入设置页复用缓存不重复请求、启动自动检查成功后首次进入设置页直接复用结果。
+- [ ] `deferred`：出测试包后在安装版/真实网络（含慢网络回退）复验开关切换、检查中提示与自动检查复用。
+
 ## 重启后语音服务被 Windows 拒绝（issue #621）：连接页排查卡与取证日志（2026-12-26）
 
 - [x] 背景与边界（issue #621，1.9.95，Win11 22H2，通用 USB 蓝牙适配器）：完整重启后链路 connected、普通按键正常、语音服务发现（Uncached）成功（`gatt_status=0`），但特征枚举持续返回 `gatt_access_denied`（`gatt_status=3`），5 条访问路径全部失败；删配对重配后立刻恢复、重启后复现。根因未最终确认（Windows 重启后的配对/GATT 状态 vs 开机自启抢跑）；已在 issue 回复请作者做实验 A（关「登录时自动启动」、重启后延迟手动启动）/ B（坏态下关开一次蓝牙开关）并提供完整诊断日志，详见 `Bugs/2026-12-26-rc003-reboot-gatt-access-denied.md`。

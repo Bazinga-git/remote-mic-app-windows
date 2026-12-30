@@ -3,7 +3,6 @@ import type { Component } from "vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import Sidebar from "./components/Sidebar.vue";
 import WindowTitleBar from "./components/WindowTitleBar.vue";
-import UpdateCompletedDialog from "./components/UpdateCompletedDialog.vue";
 import {
   APP_ICON_CHANGED_EVENT,
   getAppIcon,
@@ -16,7 +15,6 @@ import {
   primeActionTitleCaches,
   subscribeButtonProfileOpenFile,
   takeButtonProfilesOpenFile,
-  takeUpdateCompletedVersion,
   type AppIconIdentifier,
   type RuntimeSnapshot,
   type SetupRequirements,
@@ -25,11 +23,6 @@ import { buildRepairRestartNotice, buildSetupNotice } from "./lib/setup-readines
 import { runSetupRepair } from "./lib/setup-repair";
 import { reasonToken, reportFrontendEvent } from "./lib/frontend-diagnostics";
 import { readOnboardingStateWithRetry } from "./lib/onboarding-startup";
-import {
-  UPDATE_CHECK_INTERVAL_MS,
-  pageMarksUpdateAsSeen,
-  useAppUpdate,
-} from "./lib/app-update";
 import { ONBOARDING_WIZARD_ENABLED } from "./lib/feature-flags";
 import { t } from "./lib/i18n";
 import { effectiveLanguage } from "./lib/language-state";
@@ -73,7 +66,6 @@ const pendingNavigation = ref<NavigationRequest | null>(null);
 function selectPage(page: string): void {
   pendingNavigation.value = null;
   activePage.value = page;
-  if (pageMarksUpdateAsSeen(page)) markAvailableUpdateSeen();
 }
 function onNavigate(request: string | NavigationRequest): void {
   if (typeof request === "string") {
@@ -82,7 +74,6 @@ function onNavigate(request: string | NavigationRequest): void {
   }
   pendingNavigation.value = request;
   activePage.value = request.page;
-  if (pageMarksUpdateAsSeen(request.page)) markAvailableUpdateSeen();
 }
 watch(activePage, (page) => {
   persistActivePage(page);
@@ -107,60 +98,12 @@ watch(
 );
 const runtime = ref<RuntimeSnapshot | null>(null);
 const loadError = ref("");
-const {
-  bannerVisible,
-  info: updateInfo,
-  dismissBanner,
-  hasUnseenUpdate,
-  loadUpdatePreferences,
-  markAvailableUpdateSeen,
-  runAutomaticUpdateCheck,
-  runAutomaticUpdateCheckIfDue,
-  runStartupSilentCheck,
-} = useAppUpdate();
-/** 侧栏通用未读红点：私有扩展（推荐更新）+ 应用更新红点统一注入通用机制。 */
-const sidebarPageBadges = computed(() => {
-  const badges = { ...pageBadges() };
-  if (hasUnseenUpdate.value) badges.settings = t("有新版本可用");
-  return badges;
-});
+/** 侧栏通用未读红点（私有扩展为空）。 */
+const sidebarPageBadges = computed(() => pageBadges());
 let runtimePollTimer: ReturnType<typeof setInterval> | undefined;
-let updateCheckTimer: ReturnType<typeof setTimeout> | undefined;
-let updateCheckInterval: ReturnType<typeof setInterval> | undefined;
 let profileLabelTimer: ReturnType<typeof setInterval> | undefined;
 let initialRuntimeReported = false;
 let appUnmounted = false;
-
-function clearUpdateCheckTimers(): void {
-  if (updateCheckTimer) {
-    clearTimeout(updateCheckTimer);
-    updateCheckTimer = undefined;
-  }
-  if (updateCheckInterval) {
-    clearInterval(updateCheckInterval);
-    updateCheckInterval = undefined;
-  }
-}
-
-/** 自动检查始终开启：启动 3 秒后一次 + 每 24 小时一次；开关只切换检查通道（正式 / 正式+预览）。 */
-function armAutomaticUpdateChecks(startupDelayMs: number | null): void {
-  clearUpdateCheckTimers();
-  if (startupDelayMs !== null) {
-    updateCheckTimer = setTimeout(() => {
-      updateCheckTimer = undefined;
-      void runStartupSilentCheck();
-    }, startupDelayMs);
-  }
-  updateCheckInterval = setInterval(() => {
-    void runAutomaticUpdateCheck();
-  }, UPDATE_CHECK_INTERVAL_MS);
-}
-
-/** 从托盘/后台恢复可见时补做到期的每日检查（WebView 挂起期间定时器可能暂停）。 */
-function handleUpdateCheckResume(): void {
-  if (document.visibilityState === "hidden") return;
-  void runAutomaticUpdateCheckIfDue();
-}
 
 /** 个人中心入口显示名（清理版不显示会员账号名）。 */
 const profileLabel = "我的";
@@ -186,16 +129,6 @@ function onAppIconChanged(event: Event): void {
 const showOnboarding = ref(false);
 /** 向导状态读取完成前不显示主界面横幅，避免新用户启动时闪一下。 */
 const onboardingStateResolved = ref(false);
-
-/**
- * 「RemoteMic已更新」（2026-10-19，对齐 Mac `showUpdateCompletedAlert`）：
- * 本次启动前刚完成更新时，版本号由 Rust 取走（取走即清空）并在这里提示一次。
- * 读取失败不打扰用户——更新提示不是功能路径。
- */
-const updateCompletedVersion = ref<string | null>(null);
-function closeUpdateCompletedDialog(): void {
-  updateCompletedVersion.value = null;
-}
 
 /**
  * 覆盖升级/应用内升级后的按键待重启提示（2026-12-10）：只要本机还没重启过，
@@ -435,22 +368,6 @@ const activePageProps = computed(() => {
  */
 const cachedPageNames = ["ProfilePage"];
 
-// 横幅不在"设置"页重复显示（页面内已有完整更新面板）；推荐页由原生子 WebView
-// 覆盖内容区，横幅即使渲染也看不到，直接跳过。
-const updateBannerVisible = computed(
-  () => bannerVisible.value && activePage.value !== "settings",
-);
-
-watch(updateBannerVisible, async () => {
-  await nextTick();
-  contentEl.value?.scrollTo({ top: 0 });
-  keepWindowAtTop();
-});
-
-function showUpdatePage(): void {
-  selectPage("settings");
-}
-
 const buttonProfilesAvailable = privateFeaturePages.some(
   (page) => page.id === "keyProfiles",
 );
@@ -509,8 +426,6 @@ onMounted(async () => {
   window.addEventListener("keydown", handleWindowKeydown, true);
   window.addEventListener(APP_ICON_CHANGED_EVENT, onAppIconChanged);
   window.addEventListener("focus", handleSetupWindowFocus);
-  window.addEventListener("focus", handleUpdateCheckResume);
-  document.addEventListener("visibilitychange", handleUpdateCheckResume);
   // 首次安装/覆盖升级后：读取一次联合准备状态；焦点回来时再刷新
   //（用户在安装器里装完 VB-CABLE 回到应用，文案要变成“重启一次即可”）。
   void refreshSetupRequirements();
@@ -527,17 +442,6 @@ onMounted(async () => {
     }
   }
   onboardingStateResolved.value = true;
-  // 更新完成提示（对齐 Mac `showUpdateCompletedAlert`）：只在「本次启动前刚完成更新」
-  // 时出现一次。Mac 在窗口显示后立即弹（向导未完成时同样弹），这里也照做；
-  // 版本号由 Rust 取走即清空，所以重载页面不会重复弹。
-  if (!runtimeSimulationBuild) {
-    void takeUpdateCompletedVersion()
-      .then((version) => {
-        if (!version) return;
-        updateCompletedVersion.value = version;
-      })
-      .catch(() => undefined);
-  }
   await refreshRuntime();
   void refreshAppIcon();
   void (async () => {
@@ -558,25 +462,16 @@ onMounted(async () => {
   profileLabelTimer = setInterval(() => {
     void refreshAppIcon();
   }, 5_000);
-  // 启动静默检查更新：等待更新偏好读回后按排程启动（延迟 3 秒避开启动高峰并
-  // 每 24 小时自动检查；失败无声；开关只决定检查正式版还是正式版+预览版）。
-  void loadUpdatePreferences().finally(() => {
-    if (appUnmounted) return;
-    armAutomaticUpdateChecks(3_000);
-  });
 });
 
 onUnmounted(() => {
   appUnmounted = true;
   unlistenButtonProfileOpen?.();
   if (runtimePollTimer) clearInterval(runtimePollTimer);
-  clearUpdateCheckTimers();
   if (profileLabelTimer) clearInterval(profileLabelTimer);
   window.removeEventListener("keydown", handleWindowKeydown, true);
   window.removeEventListener(APP_ICON_CHANGED_EVENT, onAppIconChanged);
   window.removeEventListener("focus", handleSetupWindowFocus);
-  window.removeEventListener("focus", handleUpdateCheckResume);
-  document.removeEventListener("visibilitychange", handleUpdateCheckResume);
   window.removeEventListener("scroll", keepWindowAtTop);
 });
 </script>
@@ -630,16 +525,8 @@ onUnmounted(() => {
       <main
         ref="contentEl"
         class="content"
-        :style="{ '--update-banner-offset': updateBannerVisible ? '68px' : '0px' }"
       >
         <div v-if="loadError" class="error-banner">{{ t(loadError) }}</div>
-        <div v-if="updateBannerVisible" class="update-banner">
-          <span>{{ t("发现新版本 {version}", { version: updateInfo?.version ?? "" }) }}</span>
-          <button type="button" class="link-button" @click="showUpdatePage">{{ t("查看") }}</button>
-          <button type="button" class="link-button" :aria-label="t('忽略此提醒')" @click="dismissBanner">
-            ×
-          </button>
-        </div>
         <KeepAlive :include="cachedPageNames">
           <component
             :is="activeComponent"
@@ -650,11 +537,5 @@ onUnmounted(() => {
         </KeepAlive>
       </main>
     </div>
-    <UpdateCompletedDialog
-      v-if="updateCompletedVersion"
-      :version="updateCompletedVersion"
-      :reboot-note="rebootBannerNotice ? t(rebootBannerNotice.body) : ''"
-      @close="closeUpdateCompletedDialog"
-    />
   </div>
 </template>

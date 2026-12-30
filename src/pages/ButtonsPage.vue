@@ -25,6 +25,10 @@ import {
   scrollRegionForTarget,
 } from "../lib/app-adaptation";
 import { mappingActionErrorText } from "../lib/mapping-error";
+import {
+  reportAccessDeniedRepairHintShown,
+  shouldShowAccessDeniedRepairHint,
+} from "../lib/reconnect-repair-hint";
 import { isMobileOnlyControl } from "../lib/mobile-control";
 import {
   actionSummary,
@@ -1756,6 +1760,7 @@ function filterForAction(action: ButtonAction | null): ActionFilter {
     case "shortcut":
       return shortcutCategory(action.chord.keys);
     case "app_switcher":
+    case "toggle_dark_mode":
       return "basic";
     case "mouse_click":
     case "mouse_move":
@@ -1916,18 +1921,25 @@ function isActivePreset(keys: KeyCode[]): boolean {
   return action.chord.keys.join("+") === keys.join("+");
 }
 
-/** 预设 chip 是否是当前格子的动作（快捷键按组合键，切换应用按动作类型）。 */
+/** 预设 chip 是否是当前格子的动作（快捷键按组合键，切换应用/切换深色模式按动作类型）。 */
 function isActivePresetItem(preset: ShortcutPresetItem): boolean {
   if (preset.action === "app_switcher") {
     return selectedAction.value?.type === "app_switcher";
   }
+  if (preset.action === "toggle_dark_mode") {
+    return selectedAction.value?.type === "toggle_dark_mode";
+  }
   return isActivePreset(preset.keys);
 }
 
-/** 点击预设 chip：切换应用写入会话动作，其余写入普通快捷键组合。 */
+/** 点击预设 chip：切换应用/切换深色模式写入会话动作，其余写入普通快捷键组合。 */
 function applyPresetItem(preset: ShortcutPresetItem): void {
   if (preset.action === "app_switcher") {
     applyAction({ type: "app_switcher" });
+    return;
+  }
+  if (preset.action === "toggle_dark_mode") {
+    applyAction({ type: "toggle_dark_mode" });
     return;
   }
   applyAction({ type: "shortcut", chord: { keys: [...preset.keys] } });
@@ -2574,6 +2586,36 @@ const remoteInfoStatus = computed(() =>
     : connectionPhaseLabel(connectionInfo.value?.phase ?? "idle"),
 );
 
+/**
+ * 按键页头部的「语音键无法使用」入口（issue #621，2026-12-29）。
+ *
+ * 现场：用户在按键页测试按键，Windows 持续拒绝语音服务（gatt_access_denied），
+ * 排查卡只在连接页，用户一直没看到。这里用同一判据把状态行换成可点击入口，
+ * 点击跳到连接页查看删除配对重配步骤；不新增行，保持卡片高度与布局不变。
+ */
+const showAccessDeniedHint = computed(() =>
+  shouldShowAccessDeniedRepairHint({
+    reconnecting: connectionInfo.value?.phase === "reconnecting",
+    reconnectAttempt: connectionInfo.value?.reconnectAttempt ?? 0,
+    gattAccessDenied: connectionInfo.value?.gattAccessDenied === true,
+    rawInputPhase: rawInput.value?.phase ?? "stopped",
+    matchedDeviceCount: rawInput.value?.matchedDeviceCount ?? 0,
+  }),
+);
+watch(
+  showAccessDeniedHint,
+  (shown, previous) => {
+    if (!shown || previous === true) return;
+    reportAccessDeniedRepairHintShown(
+      connectionInfo.value?.reconnectAttempt ?? 0,
+      rawInput.value?.phase ?? "stopped",
+      rawInput.value?.matchedDeviceCount ?? 0,
+      "buttons",
+    );
+  },
+  { immediate: true },
+);
+
 /** 头部遥控器信息卡片（2026-10-04）：连接态、电量与「重新连接」按钮。 */
 const connectionReady = computed(() => {
   const phase = connectionInfo.value?.phase;
@@ -2866,10 +2908,18 @@ onUnmounted(() => {
         <div class="remote-info-card" :class="{ connected: connectionReady || mobileOnlyControl }">
           <div class="remote-info-main">
             <strong>{{ remoteInfoTitle }}</strong>
-            <span class="remote-info-status">
+            <span v-if="!showAccessDeniedHint" class="remote-info-status">
               <span class="status-dot" :class="mobileOnlyControl ? 'success' : connectionTone"></span>{{ remoteInfoStatus }}
               <BatteryIndicator v-if="connectionReady" :connection="connectionInfo" />
             </span>
+            <button
+              v-else
+              class="remote-info-repair-link"
+              type="button"
+              @click="emit('navigate', 'connection')"
+            >
+              {{ t("语音键无法使用，查看解决方法") }}
+            </button>
           </div>
           <button
             class="secondary-button"

@@ -249,6 +249,7 @@ export type ButtonAction =
   | { type: "run_macro"; macroId: string; macroVersion: string }
   | { type: "open_common_phrases" }
   | { type: "app_switcher" }
+  | { type: "toggle_dark_mode" }
   | { type: "page_up" }
   | { type: "page_down" }
   | { type: "scroll_to_top" }
@@ -263,6 +264,7 @@ export type MacroAction =
   | "focus_input"
   | "focus_frontmost"
   | "system_action"
+  | "toggle_dark_mode"
   | "open_url"
   | "run_macro"
   | "run_powershell_script"
@@ -800,19 +802,6 @@ export interface PairedRemote {
   token?: string;
 }
 
-/** 应用内更新（Rust updater command 契约，camelCase 对齐 src-tauri/src/updater.rs）。 */
-export interface AppUpdateInfo {
-  currentVersion: string;
-  available: boolean;
-  version: string | null;
-  notes: string | null;
-  date: string | null;
-}
-
-export interface AppUpdatePreferences {
-  includePrereleases: boolean;
-}
-
 export type ThemePreference = "system" | "light" | "dark";
 
 /** 应用语言偏好；与 Rust `AppLanguage` / Mac `AppLanguage` 的持久化值一致。 */
@@ -870,23 +859,6 @@ export async function getOpenWindowAtLaunch(): Promise<boolean> {
 export async function setOpenWindowAtLaunch(enabled: boolean): Promise<boolean> {
   if (!isTauriRuntime()) throw new Error("当前是浏览器预览，无法设置启动时打开主面板");
   return invoke<boolean>("set_open_window_at_launch", { enabled });
-}
-
-/**
- * 本次启动前刚完成更新时的版本号（对齐 Mac `update.completed.*`）。
- *
- * Rust 侧取走即清空：同一次运行里只提示一次，重新挂载页面不会重复弹。
- * 浏览器预览没有更新机制，返回 `null`。
- */
-export async function takeUpdateCompletedVersion(): Promise<string | null> {
-  if (!isTauriRuntime()) return null;
-  return invoke<string | null>("take_update_completed_version");
-}
-
-export interface AppUpdateProgress {
-  downloaded: number;
-  contentLength: number | null;
-  finished: boolean;
 }
 
 const browserSnapshot: RuntimeSnapshot = {
@@ -1925,6 +1897,8 @@ export interface SetupRequirements {
   vbCableServiceInstalled: boolean;
   /** 系统已有带「推荐」条件的 CABLE 渲染端点（语音当下可用）。 */
   vbCableEndpointPresent: boolean;
+  /** 服务键在本次开机前就已写好（完整启动）：装好后已经重启过仍无端点时给重装指引。 */
+  vbCableInstallBeforeBoot?: boolean;
   /** 安装器状态显示按键/语音后台部署失败或未运行，需要应用内修复（2026-12-19）。 */
   phoneServiceRepairRequired?: boolean;
 }
@@ -1935,6 +1909,7 @@ export async function getSetupRequirements(): Promise<SetupRequirements> {
       rebootRequired: false,
       vbCableServiceInstalled: false,
       vbCableEndpointPresent: false,
+      vbCableInstallBeforeBoot: false,
       phoneServiceRepairRequired: false,
     };
   }
@@ -2474,36 +2449,6 @@ export async function saveLockMappingSelection(locked: boolean): Promise<boolean
   return invoke<boolean>("set_lock_mapping_selection", { locked });
 }
 
-/** 检查应用更新；浏览器预览下返回"无更新"占位（不发起网络请求）。 */
-export async function checkAppUpdate(): Promise<AppUpdateInfo> {
-  if (!isTauriRuntime()) {
-    return {
-      currentVersion: browserSnapshot.appVersion,
-      available: false,
-      version: null,
-      notes: null,
-      date: null,
-    };
-  }
-  return invoke<AppUpdateInfo>("check_app_update");
-}
-
-export async function getAppUpdatePreferences(): Promise<AppUpdatePreferences> {
-  if (!isTauriRuntime()) {
-    return { includePrereleases: false };
-  }
-  return invoke<AppUpdatePreferences>("get_app_update_preferences");
-}
-
-export async function setAppUpdatePreferences(
-  includePrereleases: boolean,
-): Promise<AppUpdatePreferences> {
-  if (!isTauriRuntime()) {
-    return { includePrereleases };
-  }
-  return invoke<AppUpdatePreferences>("set_app_update_preferences", { includePrereleases });
-}
-
 export async function getThemePreference(operationId: string): Promise<ThemePreference> {
   if (!isTauriRuntime()) {
     return "system";
@@ -2593,30 +2538,6 @@ export async function setAppIcon(identifier: AppIconIdentifier): Promise<AppIcon
     );
   }
   return applied;
-}
-
-/** 下载并安装已检查到的更新（Windows 上安装成功时应用会退出并由安装器重启）。 */
-export async function installAppUpdate(): Promise<void> {
-  if (!isTauriRuntime()) {
-    throw new Error("当前是浏览器预览，无法安装更新");
-  }
-  await invoke("install_app_update");
-}
-
-/** 订阅更新下载进度；浏览器预览下为空订阅。 */
-export async function subscribeAppUpdateProgress(
-  handler: (progress: AppUpdateProgress) => void,
-): Promise<() => void> {
-  if (!isTauriRuntime()) {
-    return () => {};
-  }
-  const { listen } = await import("@tauri-apps/api/event");
-  const unlisten = await listen<AppUpdateProgress>("app-update-progress", (event) =>
-    handler(event.payload),
-  );
-  return () => {
-    void unlisten();
-  };
 }
 
 /** 纯英文/符号的键名不查字典，避免每次渲染都产生无意义缺失告警。 */
@@ -3144,6 +3065,7 @@ const KNOWN_ACTION_TYPES: Record<ButtonAction["type"], true> = {
   run_macro: true,
   open_common_phrases: true,
   app_switcher: true,
+  toggle_dark_mode: true,
   page_up: true,
   page_down: true,
   scroll_to_top: true,
@@ -3166,6 +3088,7 @@ export function actionSummary(action: ButtonAction | undefined): string {
   // 对齐 Mac `actionSummary`：会话动作显示动作名（旧的一次性 Alt + Tab
   // 快捷键走下面的组合键分支，仍显示「Alt + Tab」）。
   if (action.type === "app_switcher") return t("切换应用");
+  if (action.type === "toggle_dark_mode") return t("切换深色模式");
   if (action.type === "open_common_phrases") {
     // 缺私有组件（公开构建）时如实标注，不静默替换成含义不同的动作。
     return commonPhrasesAvailable ? t("打开常用语") : t("打开常用语（当前不可用）");
@@ -3444,6 +3367,9 @@ export const macroActionLabels: Record<MacroAction, string> = {
   get system_action() {
     return t("系统与媒体动作");
   },
+  get toggle_dark_mode() {
+    return t("切换深色模式");
+  },
   get open_url() {
     return t("打开网址");
   },
@@ -3506,6 +3432,8 @@ export function macroStepSummary(step: MacroStep): string {
       return t("当前前台应用 · 聚焦输入框");
     case "system_action":
       return parameters.chord ? macroChordLabel(parameters.chord) : t("尚未选择系统动作");
+    case "toggle_dark_mode":
+      return t("Windows 系统外观");
     case "open_url":
       return parameters.url ?? t("尚未填写网址");
     case "run_macro":

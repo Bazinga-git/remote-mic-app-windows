@@ -357,14 +357,10 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
   // （向导重跑入口，随首次设置向导一起交付）。2026-10-31 权限页并入设置：
   // 权限、诊断摘要、日志目录与问题反馈都在本页，侧栏不再有独立「权限」入口。
   const settingsOverview = document.querySelector<HTMLElement>("article.settings-overview");
-  assert(settingsOverview !== null, "设置页缺少顶部标识与检查更新模块");
+  assert(settingsOverview !== null, "设置页缺少顶部标识模块");
   assert(
     settingsOverview.textContent?.includes("当前版本") === true,
     "设置页顶部没有显示当前版本",
-  );
-  assert(
-    document.querySelector("article.settings-overview .check-button") !== null,
-    "设置页顶部没有检查更新入口",
   );
   const sectionTitles = Array.from(
     document.querySelectorAll<HTMLElement>(".settings-section .section-title"),
@@ -552,10 +548,6 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
     "侧栏品牌区应显示版本号（对齐 Mac PR 803）",
   );
   assert(document.querySelector(".sidebar-footer") === null, "侧栏不应再有底部版本区");
-  assert(
-    document.querySelector(".share-nav-item") === null,
-    "分享入口应在个人中心页内，不应出现在侧栏",
-  );
   assert(document.querySelector(".profile-page") !== null, "个人中心页没有渲染");
   assert(
     document.querySelector(".profile-header h1")?.textContent?.trim() === "个人中心",
@@ -582,22 +574,6 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
     "账号入口应使用 person.crop.circle 图标，而不是应用 logo",
   );
   assert(document.querySelectorAll(".profile-kpi").length === 4, "个人中心 KPI 不是 4 项");
-  const sharePanel = document.querySelector(".share-panel");
-  assert(sharePanel !== null, "个人中心缺少分享 RemoteMic面板");
-  assert(
-    sharePanel.compareDocumentPosition(document.querySelector(".profile-kpis")!) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    "分享 RemoteMic面板必须在累计按键上方",
-  );
-  assert(
-    document.querySelector(".share-panel-content") === null,
-    "分享二维码应默认收起",
-  );
-  assert(
-    document.querySelector("#profile-share-title")?.textContent?.trim() ===
-      "分享 RemoteMic",
-    "分享面板标题异常",
-  );
   // 个人中心页外壳先挂载，日历数据要等 IPC 快照回来才出现；直接断言会把
   // 「数据还没到」误判成「日历没渲染」。
   await waitFor(() => {
@@ -614,36 +590,6 @@ async function runJourney(steps: string[]): Promise<PlatformSnapshot> {
     "个人中心缺少「查看全部回眸」入口",
   );
   steps.push("个人中心经真实 IPC 渲染 4 项 KPI、排行榜与 26 周日历，含回眸入口");
-
-  mark("share_panel");
-  await clickButton("显示二维码");
-  await waitFor(
-    () => (document.querySelector(".share-panel-content") ? true : null),
-    "分享二维码展开",
-  );
-  const shareQr = await waitFor(() => {
-    const image = document.querySelector<HTMLImageElement>(".share-qr img");
-    return image && image.complete && image.naturalWidth > 0 ? image : null;
-  }, "分享二维码资源");
-  assert(
-    shareQr.getAttribute("src") === "/app-share-qr.png",
-    "分享面板没有使用本机二维码资源",
-  );
-  const shareLink = document.querySelector(".share-copy code")?.textContent?.trim();
-  assert(
-    shareLink === "https://sayall.app/?from=win_share",
-    `分享链接异常：${shareLink ?? "missing"}`,
-  );
-  assert(
-    document.querySelector(".share-copy-button")?.textContent?.includes("复制链接") === true,
-    "分享面板缺少复制链接按钮",
-  );
-  await clickButton("收起");
-  await waitFor(
-    () => (document.querySelector(".share-panel-content") ? null : true),
-    "分享二维码收起",
-  );
-  steps.push("个人中心在累计按键上方内联展开/收起本机二维码、固定链接与复制入口");
 
   mark("profile_reflections");
   await clickButton("查看全部回眸");

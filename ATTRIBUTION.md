@@ -128,13 +128,16 @@
     （`sayall.updateInformation.lastSeenUpdateIdentifier`）；Windows 更新清单没有独立 build 号，
     候选标识只用版本号。② 自动检查始终开启：启动 3 秒后静默检查并每 24 小时自动检查；因 WebView2
     隐藏到托盘会被挂起，窗口恢复可见时对到期的每日检查补检；打开设置页自动做无弹窗信息检查
-    （成功结果进程内复用 6 小时、手动检查绕过、检查中不叠加、开关切换使在途响应失效）。
-    「检查预览版更新」只切换检查通道：关闭只查正式版；打开查正式版+预览版（官网约定 preview
+    （任意成功检查含启动/每日自动检查的结果进程内复用 6 小时、失败不作有效缓存、手动检查绕过、
+    检查中不叠加、开关切换使在途响应失效——前端代次作废旧通道结果，Rust 侧检查代次阻止旧结果
+    改写待安装更新）。「检查预览版更新」只切换检查通道：关闭只查正式版；打开查正式版+预览版（官网约定 preview
     清单是全部已发布版本的最高语义版本、含正式版；CDN 失败回退 GitHub Atom 全版本源），任一通道
-    出现更高版本都会点亮同一更新红点；切换开关立即重置状态并按新通道重检。这是 Windows 按产品
+    出现更高版本都会点亮同一更新红点；切换开关立即重置状态并按新通道重检（检查进行中也可切换，
+    开关只在保存偏好或下载/安装期间禁用）。这是 Windows 按产品
     口径对 Mac `UpdateCheckPolicy`（Mac 开启预览检查时停用后台自动检查）的有意差异。③ 手动检查
     与后台检查共用原「发现新版本」顶部横幅；手动检查仍由设置页按钮进入，不移植 Mac Sparkle 的
-    弹窗界面与在途手动请求回放队列（Windows 检查中按钮禁用）。④ 结构化日志走 `reportFrontendEvent`：`update_badge`
+    弹窗界面与在途手动请求回放队列（Windows 检查中按钮禁用，按钮就地显示「正在检查…」并转圈，
+    状态行同步显示转圈提示）。④ 结构化日志走 `reportFrontendEvent`：`update_badge`
     （`new_update_detected` / `already_seen` / `cleared_settings_opened` / `cleared_up_to_date` /
     `cleared_update_information_unavailable` / `cleared_update_state_reset`）与 `update_check`
     （`reused_fresh_information` / `reused_check_in_progress`）。
@@ -376,6 +379,7 @@
 - **NSIS 与既有安装器门禁的相互作用**：updater 以 `/P`（passive）+ `/UPDATE` 运行，既有 installer-hooks.nsh 的 PREINSTALL SemVer 降级门禁照常生效（升级路径不受影响）；POSTINSTALL 的 VB-CABLE 提示在 passive（非 Silent）模式下仍会弹出——仅影响未装 VB-CABLE 的用户，与首装行为一致，保留。
 - **预览版通道（2026-09-08 增补）**：Tauri 官方 Runtime Configuration 文档明确支持通过 `UpdaterBuilder::endpoints` 在运行时选择 stable/beta 等独立通道；本仓库据此保持默认稳定端点不变，仅在用户显式开启“检查预览版更新”后覆盖端点。GitHub Releases 页面公开提供标准 Atom feed（`releases.atom`），包含已发布的正式版与 Pre-release、排除 Draft；实现从本仓库 feed 的 `alternate` 链接读取 SemVer tag，选择最高版本并自行构造本仓库 `https://github.com/GetSayAll/remote-mic-app-windows/releases/download/<tag>/latest.json`，避开匿名 REST API 每 IP 60 次/小时限流。最终安装包仍由 Tauri minisign 强制验签。2026-11-30 起预览通道优先读取 CDN 固定清单，CDN 检查失败后才走上述 GitHub Atom 回退。
 - **CDN 固定通道（2026-11-30 增补）**：复用同产品官网私有仓库 `sayall-download` Cloudflare Worker 的既有 Mac 方案（固定 `download.sayall.app/<platform>/channels/...` 入口、版本化资产白名单代理、R2 摘要镜像）；本仓库只参考架构与 URL 契约，未复制其代码。Windows 清单在官网构建时由 `prepare-windows-update-feeds.mjs` 从公开 GitHub Release 生成并改写安装包 URL；`publish-release-assets.mjs` 同步 Windows 安装器到 R2。客户端保留 GitHub 回退，最终安装包仍由 Tauri minisign 强制验签。
+- **正式版灰度放量（2026-12-29 增补）**：语义对照 Sparkle 官方文档 "Phased group rollouts"（`sparkle:phasedRolloutInterval`：固定 7 组、组间隔秒、`pubDate` 起逐组放量、手动检查不生效、客户端随机组标识不上传）以及公开仓 `HD838A/remote-mic-app` PR #1478/#1480 的接入说明。Tauri updater 无内置灰度，本仓库在 `src-tauri/src/updater.rs` 自行实现等价语义（清单可选字段 `phased_rollout_interval`、本机随机标识与版本哈希分组、只约束后台检查、手动检查与预览通道绕过、0/缺失全量）；只参考公开文档语义，未复制 Sparkle 源码。
 
 ## HID 访问模式与免驱动捕获调研来源（2026-09-23，RC003 三键免驱动专项）
 

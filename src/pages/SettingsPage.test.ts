@@ -6,21 +6,8 @@ import type { Ref } from "vue";
 import { defineComponent, h, ref } from "vue";
 import type { RuntimeSnapshot } from "../lib/bridge";
 import { effectiveLanguage } from "../lib/language-state";
-import { useAppUpdate, type AppUpdatePhase } from "../lib/app-update";
 import SettingsPage from "./SettingsPage.vue";
 
-const phase: Ref<AppUpdatePhase> = ref("idle");
-const info = ref<Awaited<ReturnType<typeof useAppUpdate>>["info"]["value"]>(null);
-const errorMessage = ref("");
-const progress = ref({ downloaded: 0, contentLength: null as number | null, finished: false });
-const includePrereleases = ref(false);
-const preferenceBusy = ref(false);
-const preferenceError = ref("");
-const check = vi.fn<() => Promise<void>>();
-const install = vi.fn<() => Promise<void>>();
-const loadUpdatePreferences = vi.fn<() => Promise<void>>();
-const setIncludePrereleases = vi.fn<(enabled: boolean) => Promise<void>>();
-const refreshUpdateInformation = vi.fn<() => Promise<void>>();
 const themePreference = ref<"system" | "light" | "dark">("system");
 const themeBusy = ref(false);
 const themeError = ref("");
@@ -56,27 +43,6 @@ const bridge = vi.hoisted(() => ({
     notices: Array<{ code: string; count?: number }>;
   } | null>>(),
 }));
-
-vi.mock("../lib/app-update", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../lib/app-update")>();
-  return {
-    ...actual,
-    useAppUpdate: () => ({
-      phase,
-      info,
-      errorMessage,
-      progress,
-      includePrereleases,
-      preferenceBusy,
-      preferenceError,
-      check,
-      install,
-      loadUpdatePreferences,
-      setIncludePrereleases,
-      refreshUpdateInformation,
-    }),
-  };
-});
 
 vi.mock("../lib/theme", () => ({
   useTheme: () => ({
@@ -184,19 +150,6 @@ const runtime: RuntimeSnapshot = {
 describe("settings page", () => {
   beforeEach(() => {
     effectiveLanguage.value = "zh-Hans";
-    phase.value = "idle";
-    info.value = null;
-    errorMessage.value = "";
-    progress.value = { downloaded: 0, contentLength: null, finished: false };
-    includePrereleases.value = false;
-    preferenceBusy.value = false;
-    preferenceError.value = "";
-    check.mockReset();
-    install.mockReset();
-    loadUpdatePreferences.mockReset();
-    setIncludePrereleases.mockReset();
-    refreshUpdateInformation.mockReset();
-    refreshUpdateInformation.mockResolvedValue(undefined);
     themePreference.value = "system";
     themeBusy.value = false;
     themeError.value = "";
@@ -289,20 +242,7 @@ describe("settings page", () => {
     expect(setLanguagePreference).toHaveBeenCalledWith("en");
   });
 
-    it("正式通道打开设置页自动刷新更新信息", async () => {
-    const wrapper = mount(SettingsPage, { props: { runtime } });
-    await flushPromises();
-    expect(refreshUpdateInformation).toHaveBeenCalledTimes(1);
-    wrapper.unmount();
-  });
 
-  it("预览通道打开设置页同样自动刷新更新信息", async () => {
-    includePrereleases.value = true;
-    const wrapper = mount(SettingsPage, { props: { runtime } });
-    await flushPromises();
-    expect(refreshUpdateInformation).toHaveBeenCalledTimes(1);
-    wrapper.unmount();
-  });
 
   it("设置页的 Switch 开关都在对应文字右侧（2026-10-03 用户要求）", async () => {
     const wrapper = mount(SettingsPage, { props: { runtime } });

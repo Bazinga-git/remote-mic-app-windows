@@ -33,7 +33,6 @@ import {
   setAppIcon,
   setOpenWindowAtLaunch,
   shortcutCapability,
-  takeUpdateCompletedVersion,
   TYPELESS_HOMEPAGE_URL,
   VB_CABLE_DOWNLOAD_URL,
   VOKIE_HOMEPAGE_URL,
@@ -108,6 +107,11 @@ describe("mouse actions", () => {
     expect(actionSummary({ type: "shortcut", chord: { keys: ["alt", "tab"] } })).toBe(
       "Alt + Tab",
     );
+  });
+
+  it("summarizes the toggle dark mode system action like Mac actionSummary", () => {
+    expect(isKnownButtonAction({ type: "toggle_dark_mode" })).toBe(true);
+    expect(actionSummary({ type: "toggle_dark_mode" })).toBe("切换深色模式");
   });
 
   it("shows preset action names on mapping cells like Mac actionSummary", () => {
@@ -784,22 +788,3 @@ describe("启动时自动打开主面板（设置页「启动行为」）", () =
   });
 });
 
-describe("更新完成提示（对齐 Mac `update.completed.*`）", () => {
-  afterEach(() => {
-    delete (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-    vi.mocked(invoke).mockReset();
-  });
-
-  it("浏览器预览没有更新机制，返回 null 且不调 IPC", async () => {
-    await expect(takeUpdateCompletedVersion()).resolves.toBeNull();
-    expect(invoke).not.toHaveBeenCalled();
-  });
-
-  it("Tauri 运行时使用精确命令名", async () => {
-    (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
-    vi.mocked(invoke).mockResolvedValue("1.0.0");
-
-    await expect(takeUpdateCompletedVersion()).resolves.toBe("1.0.0");
-    expect(invoke).toHaveBeenCalledWith("take_update_completed_version");
-  });
-});

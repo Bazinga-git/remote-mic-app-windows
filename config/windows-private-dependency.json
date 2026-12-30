@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "GetSayAll/sayall-private-platform",
-  "tag": "windows-app-2.0.5",
-  "version": "2.0.5",
-  "hostCommit": "15d933fedbdbb5511d3176a5e707df1837ae07ab",
-  "assetName": "SayAll-Windows-private-2.0.5.zip",
-  "sha256": "04ff2a8e87a53ae9033d50a95ccb17b7fb230b86fd7707dab2731b8f52118b08"
+  "tag": "windows-app-2.0.7",
+  "version": "2.0.7",
+  "hostCommit": "3139f990d7951165f48db2f9bab789ab6d1c7fda",
+  "assetName": "SayAll-Windows-private-2.0.7.zip",
+  "sha256": "764206bd8ac46217ec3ce6b603d2736651906309b6fbc9aca3fef3b4f7eb8635"
 }

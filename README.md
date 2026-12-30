@@ -1,6 +1,6 @@
 # RemoteMic（去广告 / 去会员个人清理版）
 
-基于 [GetSayAll/remote-mic-app-windows](https://github.com/GetSayAll/remote-mic-app-windows)（GPL-3.0-only）修改的个人清理版：
+基于 [GetSayAll/remote-mic-app-windows](https://github.com/GetSayAll/remote-mic-app-windows)（GPL-3.0-only）修改的个人清理版：（已合并上游 2.0.7 的功能与稳定性修复，并彻底移除应用内更新与推荐页后端模块）：
 
 - 移除「推荐」页（官网子 WebView 与商务合作弹窗）、抖音/小红书二维码、分享面板；
 - 移除 Vokie / Typeless 链接中的推广追踪参数，移除手机版下载白名单；
